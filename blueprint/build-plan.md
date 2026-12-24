@@ -2,7 +2,7 @@
 
 ## Milestone 1 - Design Foundation, Reusable Components & Data Layer
 
-- [ ] 1. **Design System, Reusable Components & Layout Shell** - Remove scaffolded Tailwind CSS, configure MUI with the approved light-and-purple tokens and typography, and build the shared reusable component library (header, mobile navigation, footer, section/container layouts, buttons, cards, badges, form controls, and state views) guided by `blueprint/reference/`.
+- [x] 1. **Design System, Reusable Components & Layout Shell** - Remove scaffolded Tailwind CSS, configure MUI with the approved light-and-purple tokens and typography, and build the shared reusable component library (header, mobile navigation, footer, section/container layouts, buttons, cards, badges, form controls, and state views) guided by `blueprint/reference/`.
 - [ ] 2. **CloudHike Postgres & Drizzle Data Layer** - Connect CloudHike Postgres via a shared `pg` pool (`max: 5`) and Drizzle ORM, apply migrations, constraints, and indexes for `services`, `projects`, `enquiries`, `admin_users`, `site_settings`, and `audit_events`, and expose typed server data-access queries so no page uses mockup data.
 
 ## Milestone 2 - Homepage Visual Review Gate & Public Website
