@@ -1,0 +1,45 @@
+.section {
+  width: 100%;
+  padding-block: var(--space-12);
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: var(--space-16);
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-block: var(--space-24);
+  }
+}
+
+.compact {
+  padding-block: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .compact {
+    padding-block: var(--space-10);
+  }
+}
+
+@media (min-width: 1024px) {
+  .compact {
+    padding-block: var(--space-12);
+  }
+}
+
+.paper {
+  background-color: var(--color-paper);
+}
+
+.surface {
+  background-color: var(--color-surface);
+}
+
+.bordered {
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}

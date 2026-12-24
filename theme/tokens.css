@@ -1,0 +1,76 @@
+/* Tolulopebuilds Design Tokens v1.0
+ * Sources: TOLULOPEBUILDS_WEBSITE_GUIDE.md Section 6 + blueprint/reference/design-system.png
+ * Do not scatter raw hex values in components; reference these custom properties or MUI theme tokens.
+ */
+
+:root {
+  /* Neutrals and ink */
+  --color-ink: #17152B;
+  --color-ink-soft: #39364F;
+  --color-muted: #6B687C;
+  --color-paper: #FFFFFF;
+  --color-surface: #F7F6FB;
+  --color-border: #E8E5F0;
+
+  /* Brand purple */
+  --color-primary: #6554D9;
+  --color-primary-hover: #5140C4;
+  --color-primary-light: #BD7BFF;
+  --color-primary-soft: #F0EDFF;
+
+  /* Semantic text tokens (WCAG 2.2 AA on light surfaces) */
+  --color-success: #067647;
+  --color-warning: #B54708;
+  --color-danger: #B42318;
+
+  /* Semantic icon/border accents from design-system.png */
+  --color-success-accent: #16A36A;
+  --color-warning-accent: #F59E0B;
+  --color-danger-accent: #EF4444;
+
+  /* Soft semantic surfaces */
+  --color-success-soft: #ECFDF3;
+  --color-warning-soft: #FFFAEB;
+  --color-danger-soft: #FEF3F2;
+
+  /* Typography */
+  --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* 4px spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-30: 120px;
+
+  /* Container and rhythm */
+  --container-max: 1240px;
+  --header-height: 76px;
+  --touch-target-min: 44px;
+
+  /* Border radius scale */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Subtle elevation */
+  --shadow-xs: 0 1px 2px rgba(23, 21, 43, 0.04);
+  --shadow-sm: 0 4px 12px rgba(23, 21, 43, 0.06);
+  --shadow-md: 0 12px 28px rgba(23, 21, 43, 0.08);
+  --focus-ring: 0 0 0 3px rgba(101, 84, 217, 0.28);
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
