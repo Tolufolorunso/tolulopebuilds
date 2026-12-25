@@ -1,125 +1,141 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Check } from "lucide-react";
 import { PageHero, Section, SectionHeader } from "@/components/layout";
+import { HoverLift } from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import {
   CtaBannerSection,
   ProcessTimelineSection,
 } from "@/components/sections";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   AppButton,
   FaqAccordion,
   ProjectCard,
   ScrollReveal,
-  StateView,
   SurfaceCard,
 } from "@/components/ui";
-import { getServiceEditorialDetails } from "@/lib/config/services";
+import {
+  getStaticServiceBySlug,
+  getStaticServices,
+} from "@/lib/config/services";
 import {
   getPublishedProjects,
-  getServiceBySlug,
   type PublicProjectSummary,
-  type PublicServiceRecord,
 } from "@/lib/db/queries/public";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildServiceJsonLd,
+} from "@/lib/seo/structured-data";
 import styles from "./service-detail.module.css";
 
 interface ServiceDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export function generateStaticParams() {
+  return getStaticServices().map((service) => ({ slug: service.slug }));
+}
+
 export async function generateMetadata({
   params,
 }: ServiceDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const service = getStaticServiceBySlug(slug);
 
-  try {
-    const service = await getServiceBySlug(slug);
-    if (!service) {
-      return buildPageMetadata({
-        title: "Service Not Found",
-        description: "The requested service page could not be found.",
-      });
-    }
-
+  if (!service) {
     return buildPageMetadata({
-      title: `${service.title} | Services`,
-      description: service.shortDescription,
-      path: `/services/${service.slug}`,
-    });
-  } catch {
-    return buildPageMetadata({
-      title: "Services",
-      description:
-        "Practical digital services from Tolulopebuilds across websites, automation, AI, and custom applications.",
+      title: "Service Not Found",
+      description: "The requested service page could not be found.",
     });
   }
+
+  return buildPageMetadata({
+    title: `${service.title} | Services`,
+    description: service.shortDescription,
+    path: `/services/${service.slug}`,
+  });
 }
 
-async function ServiceDetailContent({
-  params,
+async function RelatedServiceProjects({
+  categories,
 }: {
-  params: Promise<{ slug: string }>;
+  categories: string[];
 }) {
-  const { slug } = await params;
-
-  let service: PublicServiceRecord | null = null;
-  let loadFailed = false;
+  let relatedProjects: PublicProjectSummary[] = [];
 
   try {
-    service = await getServiceBySlug(slug);
+    relatedProjects = await getPublishedProjects({
+      categories,
+      limit: 3,
+    });
   } catch {
-    loadFailed = true;
+    return null;
   }
 
-  if (loadFailed) {
-    return (
-      <Section tone="paper">
-        <StateView
-          variant="error"
-          title="We couldn’t load this information. Please try again."
-          description="This service page is temporarily unavailable. Please try again shortly or reach out directly."
-          action={
-            <AppButton variant="primary" pill href="/contact" showArrow>
-              Start a Project
-            </AppButton>
-          }
-        />
-      </Section>
-    );
+  if (relatedProjects.length === 0) {
+    return null;
   }
+
+  return (
+    <Section tone="surface" bordered>
+      <SectionHeader
+        title="Related work"
+        description="Published projects connected to this service area."
+      />
+      <div className={styles.projectGrid}>
+        {relatedProjects.map((project, index) => (
+          <ScrollReveal
+            key={project.id}
+            delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}
+          >
+            <HoverLift>
+              <ProjectCard project={project} />
+            </HoverLift>
+          </ScrollReveal>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export default async function ServiceDetailPage({
+  params,
+}: ServiceDetailPageProps) {
+  const { slug } = await params;
+  const service = getStaticServiceBySlug(slug);
 
   if (!service) {
     notFound();
   }
 
-  const editorial = getServiceEditorialDetails(service.slug);
-  let relatedProjects: PublicProjectSummary[] = [];
-  let relatedProjectsFailed = false;
-
-  if (editorial.relatedCategories && editorial.relatedCategories.length > 0) {
-    try {
-      relatedProjects = await getPublishedProjects({
-        categories: editorial.relatedCategories,
-        limit: 3,
-      });
-    } catch {
-      relatedProjectsFailed = true;
-    }
-  }
-
-  const contactHref = `/contact?service=${encodeURIComponent(editorial.contactServiceOption)}`;
+  const contactHref = `/contact?service=${encodeURIComponent(service.contactServiceOption)}`;
 
   return (
-    <>
+    <PublicShell>
+      <JsonLd
+        data={[
+          buildServiceJsonLd(service),
+          buildFaqJsonLd(service.faqs),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Services", path: "/services" },
+            { name: service.title, path: `/services/${service.slug}` },
+          ]),
+        ]}
+      />
+
       <PageHero
         breadcrumb={[{ label: "Services", href: "/services" }]}
         currentPage={service.title}
         eyebrow="Core Service"
         title={service.title}
-        description={service.description || service.shortDescription}
+        description={service.description}
         actions={
           <>
             <AppButton variant="primary" pill href={contactHref} showArrow>
@@ -133,12 +149,24 @@ async function ServiceDetailContent({
       />
 
       <Section tone="paper">
+        <ScrollReveal>
+          <div className={styles.visualFrame}>
+            <Image
+              src={service.imageSrc}
+              alt={service.imageAlt}
+              fill
+              sizes="(max-width: 1023px) 100vw, 1180px"
+              className={styles.visualImage}
+            />
+          </div>
+        </ScrollReveal>
+
         <div className={styles.detailGrid}>
           <ScrollReveal>
             <h2 className={styles.sectionTitle}>Problems this service solves</h2>
-            <p className={styles.sectionLead}>{editorial.problemsIntro}</p>
+            <p className={styles.sectionLead}>{service.problemsIntro}</p>
             <ul className={styles.checkList}>
-              {editorial.problemsSolved.map((problem) => (
+              {service.problemsSolved.map((problem) => (
                 <li key={problem} className={styles.checkItem}>
                   <Check
                     size={18}
@@ -155,29 +183,23 @@ async function ServiceDetailContent({
           <ScrollReveal delay={1}>
             <SurfaceCard tone="surface">
               <h3 className={styles.asideHeading}>What can be delivered</h3>
-              {service.deliverables.length > 0 ? (
-                <ul className={styles.checkList}>
-                  {service.deliverables.map((deliverable) => (
-                    <li key={deliverable} className={styles.checkItem}>
-                      <Check
-                        size={16}
-                        strokeWidth={2.2}
-                        className={styles.checkIcon}
-                        aria-hidden="true"
-                      />
-                      <span>{deliverable}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={styles.sectionLead}>
-                  Deliverables are agreed directly during project scoping.
-                </p>
-              )}
+              <ul className={styles.checkList}>
+                {service.deliverables.map((deliverable) => (
+                  <li key={deliverable} className={styles.checkItem}>
+                    <Check
+                      size={16}
+                      strokeWidth={2.2}
+                      className={styles.checkIcon}
+                      aria-hidden="true"
+                    />
+                    <span>{deliverable}</span>
+                  </li>
+                ))}
+              </ul>
 
               <h3 className={styles.asideSubHeading}>Who it suits</h3>
               <div className={styles.fitGrid}>
-                {editorial.audienceFit.map((audience) => (
+                {service.audienceFit.map((audience) => (
                   <span key={audience} className={styles.fitPill}>
                     {audience}
                   </span>
@@ -190,33 +212,11 @@ async function ServiceDetailContent({
 
       <ProcessTimelineSection />
 
-      <Section tone="surface" bordered>
-        <SectionHeader
-          title="Related work"
-          description="Published projects connected to this service area appear here automatically."
-        />
-        {relatedProjectsFailed ? (
-          <StateView
-            variant="error"
-            title="We couldn’t load this information. Please try again."
-            description="Related projects could not be loaded right now."
-          />
-        ) : relatedProjects.length === 0 ? (
-          <StateView
-            variant="empty"
-            title="No projects have been published yet."
-            description="Once projects in this category are published, they will appear here with clear project-type labels."
-          />
-        ) : (
-          <div className={styles.projectGrid}>
-            {relatedProjects.map((project, index) => (
-              <ScrollReveal key={project.id} delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}>
-                <ProjectCard project={project} />
-              </ScrollReveal>
-            ))}
-          </div>
-        )}
-      </Section>
+      {service.relatedCategories && service.relatedCategories.length > 0 ? (
+        <Suspense fallback={null}>
+          <RelatedServiceProjects categories={service.relatedCategories} />
+        </Suspense>
+      ) : null}
 
       <Section tone="paper">
         <SectionHeader
@@ -224,31 +224,11 @@ async function ServiceDetailContent({
           description="Straight answers about scope, handover, and how we work."
         />
         <ScrollReveal>
-          <FaqAccordion items={editorial.faqs} />
+          <FaqAccordion items={service.faqs} />
         </ScrollReveal>
       </Section>
 
       <CtaBannerSection />
-    </>
-  );
-}
-
-export default function ServiceDetailPage({ params }: ServiceDetailPageProps) {
-  return (
-    <PublicShell>
-      <Suspense
-        fallback={
-          <Section tone="paper">
-            <StateView
-              variant="loading"
-              title="Loading service details"
-              description="Fetching deliverables and service information."
-            />
-          </Section>
-        }
-      >
-        <ServiceDetailContent params={params} />
-      </Suspense>
     </PublicShell>
   );
 }

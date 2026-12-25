@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
-import {
-  getPublishedProjects,
-  getVisibleServices,
-} from "@/lib/db/queries/public";
+import { getStaticServices } from "@/lib/config/services";
+import { getPublishedProjects } from "@/lib/db/queries/public";
 import { getSiteBaseUrl } from "@/lib/seo/metadata";
 
 const STATIC_PUBLIC_ROUTES = [
@@ -26,23 +24,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = STATIC_PUBLIC_ROUTES.map((route) => ({
     url: `${baseUrl}${route || "/"}`,
     changeFrequency: route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1 : route === "/services" || route === "/contact" ? 0.9 : 0.7,
+    priority:
+      route === ""
+        ? 1
+        : route === "/services" || route === "/contact"
+          ? 0.9
+          : 0.7,
   }));
 
+  for (const service of getStaticServices()) {
+    entries.push({
+      url: `${baseUrl}/services/${encodeURIComponent(service.slug)}`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    });
+  }
+
   try {
-    const [visibleServices, publishedProjects] = await Promise.all([
-      getVisibleServices(),
-      getPublishedProjects(),
-    ]);
-
-    for (const service of visibleServices) {
-      entries.push({
-        url: `${baseUrl}/services/${encodeURIComponent(service.slug)}`,
-        changeFrequency: "monthly",
-        priority: 0.8,
-      });
-    }
-
+    const publishedProjects = await getPublishedProjects();
     for (const project of publishedProjects) {
       entries.push({
         url: `${baseUrl}/work/${encodeURIComponent(project.slug)}`,
@@ -51,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
   } catch {
-    // Fall back gracefully to static public routes if Postgres is temporarily unreachable.
+    // Fall back gracefully to static public routes and static services if Postgres is unreachable.
   }
 
   return entries;

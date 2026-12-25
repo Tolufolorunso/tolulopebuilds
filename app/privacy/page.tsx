@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHero, Section } from "@/components/layout";
 import { PublicShell } from "@/components/navigation";
+import { ScrollReveal } from "@/components/ui";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import styles from "./legal.module.css";
 
@@ -21,7 +22,8 @@ export default function PrivacyPolicyPage() {
       />
 
       <Section tone="paper">
-        <article className={styles.article}>
+        <ScrollReveal>
+          <article className={styles.article}>
           <section className={styles.block}>
             <h2 className={styles.heading}>1. Information you provide</h2>
             <p className={styles.paragraph}>
@@ -95,7 +97,8 @@ export default function PrivacyPolicyPage() {
               setup evolve. Any changes will be published directly on this page.
             </p>
           </section>
-        </article>
+          </article>
+        </ScrollReveal>
       </Section>
     </PublicShell>
   );

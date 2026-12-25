@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FadeIn } from "@/components/motion";
 import { PageContainer } from "./PageContainer";
 import styles from "./PageHero.module.css";
 
@@ -32,7 +33,7 @@ export function PageHero({
   return (
     <section className={styles.hero}>
       <PageContainer narrow={narrow}>
-        <div className={`${styles.inner} ${styles.animate}`}>
+        <FadeIn immediate y={16} duration={0.48} className={styles.inner}>
           {breadcrumb && breadcrumb.length > 0 ? (
             <nav className={styles.breadcrumb} aria-label="Breadcrumb">
               {breadcrumb.map((item) => (
@@ -63,7 +64,7 @@ export function PageHero({
             <p className={styles.description}>{description}</p>
           ) : null}
           {actions ? <div className={styles.actions}>{actions}</div> : null}
-        </div>
+        </FadeIn>
       </PageContainer>
     </section>
   );

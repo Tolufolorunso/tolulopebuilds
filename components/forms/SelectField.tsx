@@ -70,6 +70,17 @@ export function SelectField({
         slotProps={{
           select: {
             displayEmpty: true,
+            MenuProps: {
+              disableScrollLock: true,
+              slotProps: {
+                paper: {
+                  sx: {
+                    maxWidth: "calc(100vw - 32px)",
+                    maxHeight: 320,
+                  },
+                },
+              },
+            },
             inputProps: {
               "aria-describedby": feedbackId,
               "aria-invalid": error ? true : undefined,
@@ -78,10 +89,10 @@ export function SelectField({
         }}
         sx={{
           "& .MuiOutlinedInput-root": {
-            minHeight: 44,
+            minHeight: 46,
             borderRadius: "var(--radius-sm)",
             backgroundColor: "var(--color-paper)",
-            fontSize: "0.9375rem",
+            fontSize: "1rem",
             color: "var(--color-ink)",
             "& fieldset": {
               borderColor: error ? "var(--color-danger-accent)" : "var(--color-border)",
@@ -100,7 +111,12 @@ export function SelectField({
           <span style={{ color: "var(--color-muted)" }}>{placeholder}</span>
         </MenuItem>
         {options.map((option) => (
-          <MenuItem key={option.value} value={option.value} disabled={option.disabled}>
+          <MenuItem
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+            sx={{ whiteSpace: "normal", lineHeight: 1.4, minHeight: 44 }}
+          >
             {option.label}
           </MenuItem>
         ))}

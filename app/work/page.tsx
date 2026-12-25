@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PageContainer, PageHero, Section } from "@/components/layout";
 import { PublicShell } from "@/components/navigation";
 import { CtaBannerSection } from "@/components/sections";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   AppButton,
   ProjectCard,
@@ -18,6 +19,7 @@ import {
   type PublicProjectSummary,
 } from "@/lib/db/queries/public";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import styles from "./work.module.css";
 
 export const metadata = buildPageMetadata({
@@ -138,6 +140,12 @@ async function WorkPortfolioContent({
 export default function WorkPage({ searchParams }: WorkPageProps) {
   return (
     <PublicShell>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Our Work", path: "/work" },
+        ])}
+      />
       <PageHero
         eyebrow="Our Work"
         title="Selected websites, applications, and automation work"

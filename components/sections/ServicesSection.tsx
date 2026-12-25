@@ -8,12 +8,9 @@ import {
   Settings2,
 } from "lucide-react";
 import { Section, SectionHeader } from "@/components/layout";
-import { AppButton, ScrollReveal, StateView, SurfaceCard } from "@/components/ui";
-import { DATABASE_UNAVAILABLE_MESSAGE } from "@/lib/db/errors";
-import {
-  getVisibleServices,
-  type PublicServiceRecord,
-} from "@/lib/db/queries/public";
+import { HoverLift } from "@/components/motion";
+import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
+import { getStaticServices } from "@/lib/config/services";
 import styles from "./ServicesSection.module.css";
 
 function getServiceIcon(slug: string) {
@@ -31,15 +28,8 @@ function getServiceIcon(slug: string) {
   }
 }
 
-export async function ServicesSection() {
-  let serviceRows: PublicServiceRecord[] = [];
-  let loadError: string | null = null;
-
-  try {
-    serviceRows = await getVisibleServices();
-  } catch {
-    loadError = DATABASE_UNAVAILABLE_MESSAGE;
-  }
+export function ServicesSection() {
+  const serviceRows = getStaticServices();
 
   return (
     <Section id="services" tone="paper">
@@ -55,34 +45,12 @@ export async function ServicesSection() {
         />
       </ScrollReveal>
 
-      {loadError ? (
-        <StateView
-          variant="error"
-          title="Services are temporarily unavailable"
-          description={loadError}
-          action={
-            <AppButton variant="primary" pill href="/contact" showArrow>
-              Start a Project
-            </AppButton>
-          }
-        />
-      ) : serviceRows.length === 0 ? (
-        <StateView
-          variant="empty"
-          title="No services are currently published."
-          description="Get in touch through our enquiry form to discuss your website, software, or automation project."
-          action={
-            <AppButton variant="primary" pill href="/contact" showArrow>
-              Start a Project
-            </AppButton>
-          }
-        />
-      ) : (
-        <div className={styles.grid}>
-          {serviceRows.slice(0, 4).map((service, index) => {
-            const delay = Math.min(index + 1, 4) as 1 | 2 | 3 | 4;
-            return (
-              <ScrollReveal key={service.id} delay={delay}>
+      <div className={styles.grid}>
+        {serviceRows.slice(0, 4).map((service, index) => {
+          const delay = Math.min(index + 1, 4) as 1 | 2 | 3 | 4;
+          return (
+            <ScrollReveal key={service.id} delay={delay}>
+              <HoverLift>
                 <Link
                   href={`/services/${service.slug}`}
                   className={styles.cardLink}
@@ -104,11 +72,11 @@ export async function ServicesSection() {
                     </p>
                   </SurfaceCard>
                 </Link>
-              </ScrollReveal>
-            );
-          })}
-        </div>
-      )}
+              </HoverLift>
+            </ScrollReveal>
+          );
+        })}
+      </div>
     </Section>
   );
 }

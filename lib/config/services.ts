@@ -13,8 +13,37 @@ export interface ServiceEditorialDetails {
   faqs: FaqItem[];
 }
 
-const SERVICE_DETAILS_BY_SLUG: Record<string, ServiceEditorialDetails> = {
-  "business-websites": {
+export interface StaticServiceRecord extends ServiceEditorialDetails {
+  id: string;
+  slug: string;
+  title: string;
+  shortDescription: string;
+  description: string;
+  deliverables: string[];
+  displayOrder: number;
+  imageSrc: string;
+  imageAlt: string;
+}
+
+export const STATIC_SERVICES: StaticServiceRecord[] = [
+  {
+    id: "service-business-websites",
+    slug: "business-websites",
+    title: "Business Websites",
+    shortDescription:
+      "Professional websites and landing pages designed to build credibility and turn visitors into enquiries.",
+    description:
+      "We design and build clear, responsive websites for businesses, schools, NGOs, and organisations that need a reliable online presence and a straightforward way for prospective clients to get in touch.",
+    deliverables: [
+      "Professional business websites",
+      "Landing pages and campaign pages",
+      "School, NGO, and organisation websites",
+      "Website redesigns and performance improvements",
+      "Contact, enquiry, and lead-capture forms",
+    ],
+    displayOrder: 1,
+    imageSrc: "/images/services-craft.jpg",
+    imageAlt: "Clean modern business website and mobile layout on a sunlit studio desk",
     iconKey: "code",
     relatedCategories: ["Websites"],
     contactServiceOption: "Business website",
@@ -51,7 +80,24 @@ const SERVICE_DETAILS_BY_SLUG: Record<string, ServiceEditorialDetails> = {
       },
     ],
   },
-  "website-business-automation": {
+  {
+    id: "service-website-business-automation",
+    slug: "website-business-automation",
+    title: "Website and Business Automation",
+    shortDescription:
+      "Streamlined enquiry, notification, and administrative workflows that cut down repetitive manual work.",
+    description:
+      "We connect website forms, internal dashboards, notifications, and everyday business tools so enquiries and administrative tasks move reliably without repetitive manual copy-pasting.",
+    deliverables: [
+      "Enquiry and lead-capture workflows",
+      "Form-to-email or form-to-dashboard workflows",
+      "Repetitive administrative task automation",
+      "Notifications and follow-up workflows",
+      "Integrations between business tools and websites",
+    ],
+    displayOrder: 2,
+    imageSrc: "/images/audience-businesses.jpg",
+    imageAlt: "Business team reviewing streamlined digital workflows on a laptop",
     iconKey: "cog",
     relatedCategories: ["AI and automation"],
     contactServiceOption: "Website and business automation",
@@ -88,7 +134,23 @@ const SERVICE_DETAILS_BY_SLUG: Record<string, ServiceEditorialDetails> = {
       },
     ],
   },
-  "ai-solutions": {
+  {
+    id: "service-ai-solutions",
+    slug: "ai-solutions",
+    title: "AI Solutions",
+    shortDescription:
+      "Practical AI assistants and document workflows built around real customer and team needs.",
+    description:
+      "We build focused, grounded AI assistants and document workflows tailored to your real business knowledge, helping teams respond faster without vague or unreliable off-the-shelf chat widgets.",
+    deliverables: [
+      "AI chat assistants for customer enquiries",
+      "Knowledge-based assistants for business information",
+      "AI-assisted document and content workflows",
+      "Practical AI integrations into existing business processes",
+    ],
+    displayOrder: 3,
+    imageSrc: "/images/studio-workspace.jpg",
+    imageAlt: "Minimalist digital engineering workspace for building grounded AI workflows",
     iconKey: "bot",
     relatedCategories: ["AI and automation"],
     contactServiceOption: "AI assistant / chatbot",
@@ -125,7 +187,24 @@ const SERVICE_DETAILS_BY_SLUG: Record<string, ServiceEditorialDetails> = {
       },
     ],
   },
-  "web-mobile-applications": {
+  {
+    id: "service-web-mobile-applications",
+    slug: "web-mobile-applications",
+    title: "Web and Mobile Applications",
+    shortDescription:
+      "Custom web applications, portals, MVPs, and mobile apps engineered for maintainability.",
+    description:
+      "We architect and build custom web applications, internal dashboards, startup MVPs, and Android or cross-platform mobile apps backed by clean APIs and maintainable databases.",
+    deliverables: [
+      "Custom web applications",
+      "Internal dashboards and portals",
+      "MVPs for startups and founders",
+      "Android and cross-platform mobile applications",
+      "API and backend development",
+    ],
+    displayOrder: 4,
+    imageSrc: "/images/audience-startups.jpg",
+    imageAlt: "Founder planning custom web and mobile application architecture",
     iconKey: "grid",
     relatedCategories: ["Web applications", "Mobile applications"],
     contactServiceOption: "Web application",
@@ -162,36 +241,43 @@ const SERVICE_DETAILS_BY_SLUG: Record<string, ServiceEditorialDetails> = {
       },
     ],
   },
-};
+];
 
-const FALLBACK_SERVICE_DETAILS: ServiceEditorialDetails = {
-  iconKey: "grid",
-  contactServiceOption: "Other / Not sure yet",
-  useCases: ["Businesses", "Organisations", "Founders"],
-  audienceFit: ["Businesses", "Schools", "NGOs", "Founders"],
-  problemsIntro:
-    "Every engagement starts by clarifying the practical problem you want to solve and agreeing on a realistic scope before building begins.",
-  problemsSolved: [
-    "Unclear digital workflows that slow down staff or confuse visitors.",
-    "Disconnected tools requiring manual follow-up and duplicated effort.",
-    "Need for a dependable, maintainable solution tailored to real operational goals.",
-  ],
-  faqs: [
-    {
-      question: "How do we get started?",
-      answer:
-        "Use the project enquiry form to share what you are trying to build or improve. We will review the details and follow up to discuss scope and next steps.",
-    },
-    {
-      question: "Do you publish fixed prices?",
-      answer:
-        "No. Every project is scoped around your actual goals and deliverables so there are no surprises once building begins.",
-    },
-  ],
-};
+export function getStaticServices(): StaticServiceRecord[] {
+  return STATIC_SERVICES;
+}
 
-export function getServiceEditorialDetails(
-  slug: string
-): ServiceEditorialDetails {
-  return SERVICE_DETAILS_BY_SLUG[slug] ?? FALLBACK_SERVICE_DETAILS;
+export function getStaticServiceBySlug(slug: string): StaticServiceRecord | null {
+  return STATIC_SERVICES.find((service) => service.slug === slug) ?? null;
+}
+
+export function getServiceEditorialDetails(slug: string): ServiceEditorialDetails {
+  const matched = getStaticServiceBySlug(slug);
+  if (matched) return matched;
+
+  return {
+    iconKey: "grid",
+    contactServiceOption: "Other / Not sure yet",
+    useCases: ["Businesses", "Organisations", "Founders"],
+    audienceFit: ["Businesses", "Schools", "NGOs", "Founders"],
+    problemsIntro:
+      "Every engagement starts by clarifying the practical problem you want to solve and agreeing on a realistic scope before building begins.",
+    problemsSolved: [
+      "Unclear digital workflows that slow down staff or confuse visitors.",
+      "Disconnected tools requiring manual follow-up and duplicated effort.",
+      "Need for a dependable, maintainable solution tailored to real operational goals.",
+    ],
+    faqs: [
+      {
+        question: "How do we get started?",
+        answer:
+          "Use the project enquiry form to share what you are trying to build or improve. We will review the details and follow up to discuss scope and next steps.",
+      },
+      {
+        question: "Do you publish fixed prices?",
+        answer:
+          "No. Every project is scoped around your actual goals and deliverables so there are no surprises once building begins.",
+      },
+    ],
+  };
 }

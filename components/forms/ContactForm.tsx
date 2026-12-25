@@ -357,16 +357,19 @@ export function ContactForm({ initialService }: ContactFormProps) {
           Required fields are marked with *. Your details are used only to
           review and respond to your enquiry.
         </p>
-        <AppButton
-          type="submit"
-          variant="primary"
-          pill
-          showArrow
-          loading={submitting}
-          disabled={submitting}
-        >
-          {submitting ? "Sending Enquiry..." : "Send Project Enquiry"}
-        </AppButton>
+        <div className={styles.submitButtonWrap}>
+          <AppButton
+            type="submit"
+            variant="primary"
+            pill
+            showArrow
+            fullWidth
+            loading={submitting}
+            disabled={submitting}
+          >
+            {submitting ? "Sending Enquiry..." : "Send Project Enquiry"}
+          </AppButton>
+        </div>
       </div>
     </form>
   );

@@ -1,12 +1,16 @@
+import Image from "next/image";
 import { Check, Compass, Layers, ShieldCheck, Wrench } from "lucide-react";
 import { PageHero, Section, SectionHeader } from "@/components/layout";
+import { HoverLift } from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import {
   CtaBannerSection,
   ProcessTimelineSection,
 } from "@/components/sections";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import styles from "./about.module.css";
 
 export const metadata = buildPageMetadata({
@@ -53,6 +57,13 @@ const FOCUS_AREAS = [
 export default function AboutPage() {
   return (
     <PublicShell>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ])}
+      />
+
       <PageHero
         eyebrow="About Tolulopebuilds"
         title="A founder-led studio focused on useful, dependable software"
@@ -97,6 +108,15 @@ export default function AboutPage() {
 
           <ScrollReveal delay={1}>
             <SurfaceCard tone="surface">
+              <div className={styles.studioMedia}>
+                <Image
+                  src="/images/studio-workspace.jpg"
+                  alt="Tolulopebuilds minimalist digital engineering workspace"
+                  fill
+                  sizes="(max-width: 959px) 100vw, 40vw"
+                  className={styles.studioImage}
+                />
+              </div>
               <h3 className={styles.asideTitle}>What we focus on</h3>
               <ul className={styles.checkList}>
                 {FOCUS_AREAS.map((item) => (
@@ -123,11 +143,16 @@ export default function AboutPage() {
         />
         <div className={styles.principlesGrid}>
           {STUDIO_PRINCIPLES.map((item, index) => (
-            <ScrollReveal key={item.title} delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}>
-              <SurfaceCard tone="paper" icon={item.icon}>
-                <h3 className={styles.cardTitle}>{item.title}</h3>
-                <p className={styles.cardBody}>{item.description}</p>
-              </SurfaceCard>
+            <ScrollReveal
+              key={item.title}
+              delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}
+            >
+              <HoverLift>
+                <SurfaceCard tone="paper" icon={item.icon}>
+                  <h3 className={styles.cardTitle}>{item.title}</h3>
+                  <p className={styles.cardBody}>{item.description}</p>
+                </SurfaceCard>
+              </HoverLift>
             </ScrollReveal>
           ))}
         </div>

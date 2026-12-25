@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHero, Section } from "@/components/layout";
 import { PublicShell } from "@/components/navigation";
+import { ScrollReveal } from "@/components/ui";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import styles from "../privacy/legal.module.css";
 
@@ -21,7 +22,8 @@ export default function TermsPage() {
       />
 
       <Section tone="paper">
-        <article className={styles.article}>
+        <ScrollReveal>
+          <article className={styles.article}>
           <section className={styles.block}>
             <h2 className={styles.heading}>1. Use of this website</h2>
             <p className={styles.paragraph}>
@@ -92,7 +94,8 @@ export default function TermsPage() {
               updated terms.
             </p>
           </section>
-        </article>
+          </article>
+        </ScrollReveal>
       </Section>
     </PublicShell>
   );

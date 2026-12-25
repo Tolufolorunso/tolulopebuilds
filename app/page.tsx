@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { PublicShell } from "@/components/navigation";
-import { Section, SectionHeader } from "@/components/layout";
-import { StateView } from "@/components/ui";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   CapabilityStrip,
   CtaBannerSection,
@@ -12,41 +11,20 @@ import {
   WhoWeHelpSection,
   WhyUsSection,
 } from "@/components/sections";
-
-function ServicesFallback() {
-  return (
-    <Section id="services" tone="paper">
-      <SectionHeader
-        title="Our Core Services"
-        description="Practical digital solutions shaped around your business goals."
-      />
-      <StateView variant="loading" title="Loading services..." />
-    </Section>
-  );
-}
-
-function WorkFallback() {
-  return (
-    <Section id="work" tone="paper">
-      <SectionHeader
-        title="Selected Work"
-        description="Published projects from our studio catalogue, honestly labelled by type."
-      />
-      <StateView variant="loading" title="Loading selected work..." />
-    </Section>
-  );
-}
+import {
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+} from "@/lib/seo/structured-data";
 
 export default function Home() {
   return (
     <PublicShell>
+      <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
       <HeroSection />
       <CapabilityStrip />
-      <Suspense fallback={<ServicesFallback />}>
-        <ServicesSection />
-      </Suspense>
+      <ServicesSection />
       <WhoWeHelpSection />
-      <Suspense fallback={<WorkFallback />}>
+      <Suspense fallback={null}>
         <SelectedWorkSection />
       </Suspense>
       <WhyUsSection />

@@ -1,25 +1,28 @@
 import { Section, SectionHeader } from "@/components/layout";
-import {
-  AppButton,
-  ProjectCard,
-  ScrollReveal,
-  StateView,
-} from "@/components/ui";
-import { DATABASE_UNAVAILABLE_MESSAGE } from "@/lib/db/errors";
+import { HoverLift } from "@/components/motion";
+import { AppButton, ProjectCard, ScrollReveal } from "@/components/ui";
 import {
   getPublishedProjects,
   type PublicProjectSummary,
 } from "@/lib/db/queries/public";
 import styles from "./SelectedWorkSection.module.css";
 
+/**
+ * Renders featured published projects on the homepage only when real published
+ * rows exist in CloudHike Postgres, avoiding an empty placeholder box on `/`.
+ * Visitors can always inspect `/work` for the full portfolio and honest empty state.
+ */
 export async function SelectedWorkSection() {
   let projectRows: PublicProjectSummary[] = [];
-  let loadError: string | null = null;
 
   try {
     projectRows = await getPublishedProjects({ featuredOnly: true, limit: 3 });
   } catch {
-    loadError = DATABASE_UNAVAILABLE_MESSAGE;
+    return null;
+  }
+
+  if (projectRows.length === 0) {
+    return null;
   }
 
   return (
@@ -36,42 +39,18 @@ export async function SelectedWorkSection() {
         />
       </ScrollReveal>
 
-      {loadError ? (
-        <StateView
-          variant="error"
-          title="Projects are temporarily unavailable"
-          description={loadError}
-          action={
-            <AppButton variant="primary" pill href="/contact" showArrow>
-              Start a Project
-            </AppButton>
-          }
-        />
-      ) : projectRows.length === 0 ? (
-        <ScrollReveal>
-          <StateView
-            variant="empty"
-            title="No projects have been published yet."
-            description="Rather than showing fake case studies or placeholder metrics, featured work will appear here automatically once published in the studio dashboard."
-            action={
-              <AppButton variant="primary" pill href="/contact" showArrow>
-                Start a Project
-              </AppButton>
-            }
-          />
-        </ScrollReveal>
-      ) : (
-        <div className={styles.grid}>
-          {projectRows.map((project, index) => {
-            const delay = Math.min(index + 1, 3) as 1 | 2 | 3;
-            return (
-              <ScrollReveal key={project.id} delay={delay}>
+      <div className={styles.grid}>
+        {projectRows.map((project, index) => {
+          const delay = Math.min(index + 1, 3) as 1 | 2 | 3;
+          return (
+            <ScrollReveal key={project.id} delay={delay}>
+              <HoverLift>
                 <ProjectCard project={project} />
-              </ScrollReveal>
-            );
-          })}
-        </div>
-      )}
+              </HoverLift>
+            </ScrollReveal>
+          );
+        })}
+      </div>
     </Section>
   );
 }

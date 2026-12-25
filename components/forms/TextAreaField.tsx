@@ -74,7 +74,7 @@ export function TextAreaField({
           "& .MuiOutlinedInput-root": {
             borderRadius: "var(--radius-sm)",
             backgroundColor: "var(--color-paper)",
-            fontSize: "0.9375rem",
+            fontSize: "1rem",
             color: "var(--color-ink)",
             padding: "12px 14px",
             "& fieldset": {

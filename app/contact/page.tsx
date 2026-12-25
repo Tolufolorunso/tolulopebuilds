@@ -1,13 +1,15 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import { Check, Mail, MessageCircle } from "lucide-react";
 import { ContactForm } from "@/components/forms";
 import { PageHero, Section } from "@/components/layout";
 import { PublicShell } from "@/components/navigation";
-import { AppButton, StateView, SurfaceCard } from "@/components/ui";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
 import { CONTACT_INTRO_TEXT } from "@/lib/config/contact";
 import { getPublicSiteConfig } from "@/lib/config/site";
-import { getPublicSiteSettings } from "@/lib/db/queries/public";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import styles from "./contact.module.css";
 
 export const metadata = buildPageMetadata({
@@ -27,7 +29,7 @@ const NEXT_STEPS = [
   "Before any work begins, we agree on clear deliverables, timeline, and terms.",
 ];
 
-async function ContactSectionContent({
+async function ContactFormWithSearchParams({
   searchParams,
 }: {
   searchParams: Promise<{ service?: string | string[] }>;
@@ -37,94 +39,21 @@ async function ContactSectionContent({
     ? resolvedParams.service[0]
     : resolvedParams.service;
 
-  const fallbackConfig = getPublicSiteConfig();
-  let whatsappUrl: string | null = fallbackConfig.whatsappUrl;
-  let contactEmail: string | null = fallbackConfig.contactEmail;
-
-  try {
-    const settings = await getPublicSiteSettings();
-    whatsappUrl = settings.whatsappUrl;
-    contactEmail = settings.contactEmail;
-  } catch {
-    // Keep public env fallback so /contact stays usable even if settings query fails.
-  }
-
-  return (
-    <div className={styles.grid}>
-      <SurfaceCard tone="paper">
-        <ContactForm initialService={rawService} />
-      </SurfaceCard>
-
-      <aside className={styles.sidebar}>
-        <SurfaceCard tone="surface">
-          <h2 className={styles.sideTitle}>What happens after you submit</h2>
-          <p className={styles.sideText}>
-            Every enquiry goes directly to the founder-led studio team.
-          </p>
-          <ul className={styles.stepList}>
-            {NEXT_STEPS.map((item) => (
-              <li key={item} className={styles.stepItem}>
-                <Check
-                  size={16}
-                  strokeWidth={2.2}
-                  className={styles.stepIcon}
-                  aria-hidden="true"
-                />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </SurfaceCard>
-
-        {whatsappUrl ? (
-          <SurfaceCard
-            tone="paper"
-            icon={<MessageCircle size={20} strokeWidth={1.8} />}
-            footer={
-              <AppButton
-                variant="secondary"
-                pill
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                showArrow
-              >
-                Chat on WhatsApp
-              </AppButton>
-            }
-          >
-            <h2 className={styles.sideTitle}>Prefer a quick message?</h2>
-            <p className={styles.sideText}>
-              You can also reach us on WhatsApp for a brief initial question.
-              For full project details, the enquiry form remains the best place
-              to start.
-            </p>
-          </SurfaceCard>
-        ) : null}
-
-        {contactEmail ? (
-          <SurfaceCard
-            tone="paper"
-            icon={<Mail size={20} strokeWidth={1.8} />}
-          >
-            <h2 className={styles.sideTitle}>Direct email</h2>
-            <p className={styles.sideText}>
-              Prefer email? Reach us at{" "}
-              <a href={`mailto:${contactEmail}`} className={styles.contactLink}>
-                {contactEmail}
-              </a>
-              .
-            </p>
-          </SurfaceCard>
-        ) : null}
-      </aside>
-    </div>
-  );
+  return <ContactForm initialService={rawService} />;
 }
 
 export default function ContactPage({ searchParams }: ContactPageProps) {
+  const siteConfig = getPublicSiteConfig();
+
   return (
     <PublicShell>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
+
       <PageHero
         eyebrow="Start a Project"
         title="Tell us about your project"
@@ -132,17 +61,95 @@ export default function ContactPage({ searchParams }: ContactPageProps) {
       />
 
       <Section tone="paper">
-        <Suspense
-          fallback={
-            <StateView
-              variant="loading"
-              title="Loading enquiry form"
-              description="Preparing the contact page."
-            />
-          }
-        >
-          <ContactSectionContent searchParams={searchParams} />
-        </Suspense>
+        <div className={styles.grid}>
+          <ScrollReveal>
+            <SurfaceCard tone="paper" className={styles.formCard}>
+              <Suspense fallback={<ContactForm />}>
+                <ContactFormWithSearchParams searchParams={searchParams} />
+              </Suspense>
+            </SurfaceCard>
+          </ScrollReveal>
+
+          <ScrollReveal delay={1}>
+            <aside className={styles.sidebar}>
+              <SurfaceCard tone="surface">
+                <div className={styles.sideMedia}>
+                  <Image
+                    src="/images/services-craft.jpg"
+                    alt="Tolulopebuilds studio desk with laptop and mobile product layout"
+                    fill
+                    sizes="(max-width: 959px) 100vw, 34vw"
+                    className={styles.sideImage}
+                  />
+                </div>
+                <h2 className={styles.sideTitle}>
+                  What happens after you submit
+                </h2>
+                <p className={styles.sideText}>
+                  Every enquiry goes directly to the founder-led studio team.
+                </p>
+                <ul className={styles.stepList}>
+                  {NEXT_STEPS.map((item) => (
+                    <li key={item} className={styles.stepItem}>
+                      <Check
+                        size={16}
+                        strokeWidth={2.2}
+                        className={styles.stepIcon}
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </SurfaceCard>
+
+              {siteConfig.whatsappUrl ? (
+                <SurfaceCard
+                  tone="paper"
+                  icon={<MessageCircle size={20} strokeWidth={1.8} />}
+                  footer={
+                    <AppButton
+                      variant="secondary"
+                      pill
+                      href={siteConfig.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      showArrow
+                    >
+                      Chat on WhatsApp
+                    </AppButton>
+                  }
+                >
+                  <h2 className={styles.sideTitle}>Prefer a quick message?</h2>
+                  <p className={styles.sideText}>
+                    You can also reach us on WhatsApp for a brief initial
+                    question. For full project details, the enquiry form remains
+                    the best place to start.
+                  </p>
+                </SurfaceCard>
+              ) : null}
+
+              {siteConfig.contactEmail ? (
+                <SurfaceCard
+                  tone="paper"
+                  icon={<Mail size={20} strokeWidth={1.8} />}
+                >
+                  <h2 className={styles.sideTitle}>Direct email</h2>
+                  <p className={styles.sideText}>
+                    Prefer email? Reach us at{" "}
+                    <a
+                      href={`mailto:${siteConfig.contactEmail}`}
+                      className={styles.contactLink}
+                    >
+                      {siteConfig.contactEmail}
+                    </a>
+                    .
+                  </p>
+                </SurfaceCard>
+              ) : null}
+            </aside>
+          </ScrollReveal>
+        </div>
       </Section>
     </PublicShell>
   );

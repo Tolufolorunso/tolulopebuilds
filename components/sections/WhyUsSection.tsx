@@ -5,8 +5,7 @@ import { ScrollReveal } from "@/components/ui";
 import styles from "./WhyUsSection.module.css";
 
 export interface WhyUsSectionProps {
-  /** Path under /public once approved workspace photograph is available (for example "/images/studio-workspace.png"). */
-  imageSrc?: string | null;
+  imageSrc?: string;
 }
 
 const PRINCIPLES = [
@@ -32,39 +31,21 @@ const PRINCIPLES = [
   },
 ];
 
-export function WhyUsSection({ imageSrc = null }: WhyUsSectionProps) {
+export function WhyUsSection({
+  imageSrc = "/images/studio-workspace.jpg",
+}: WhyUsSectionProps) {
   return (
     <Section id="why-us" tone="surface" bordered>
       <div className={styles.grid}>
         <ScrollReveal delay={1}>
           <div className={styles.media}>
-            {imageSrc ? (
-              <Image
-                src={imageSrc}
-                alt="Bright minimalist digital studio workspace"
-                fill
-                sizes="(max-width: 1023px) 100vw, 33vw"
-                className={styles.mediaContent}
-              />
-            ) : (
-              <svg
-                className={styles.mediaContent}
-                viewBox="0 0 380 280"
-                fill="none"
-                role="img"
-                aria-label="Clean studio workspace layout illustration"
-              >
-                <rect width="380" height="280" fill="var(--color-surface)" />
-                <circle cx="320" cy="40" r="100" fill="var(--color-primary-soft)" />
-                <rect x="38" y="48" width="304" height="184" rx="14" fill="var(--color-paper)" stroke="var(--color-border)" strokeWidth="1.5" />
-                <rect x="64" y="76" width="110" height="12" rx="6" fill="var(--color-primary)" />
-                <rect x="64" y="102" width="210" height="10" rx="5" fill="var(--color-border)" />
-                <rect x="64" y="120" width="170" height="10" rx="5" fill="var(--color-border)" />
-                <rect x="64" y="152" width="80" height="54" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" />
-                <rect x="156" y="152" width="80" height="54" rx="8" fill="var(--color-primary-soft)" />
-                <rect x="248" y="152" width="70" height="54" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" />
-              </svg>
-            )}
+            <Image
+              src={imageSrc}
+              alt="Bright minimalist Tolulopebuilds digital engineering workspace"
+              fill
+              sizes="(max-width: 1023px) 100vw, 33vw"
+              className={styles.mediaContent}
+            />
           </div>
         </ScrollReveal>
 

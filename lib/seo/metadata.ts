@@ -42,7 +42,7 @@ export function buildPageMetadata({
     baseUrl && normalizedPath ? `${baseUrl}${normalizedPath}` : undefined;
 
   return {
-    title: fullTitle,
+    title,
     description,
     ...(canonicalUrl
       ? {
@@ -56,7 +56,13 @@ export function buildPageMetadata({
       description,
       siteName: STUDIO_NAME,
       type: "website",
+      locale: "en_US",
       ...(canonicalUrl ? { url: canonicalUrl } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
     },
     ...(noIndex
       ? {

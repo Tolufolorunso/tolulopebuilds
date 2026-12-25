@@ -1,9 +1,13 @@
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { PageContainer, PageHero, Section } from "@/components/layout";
+import { HoverLift } from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import { CtaBannerSection } from "@/components/sections";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import styles from "./solutions.module.css";
 
 export const metadata = buildPageMetadata({
@@ -20,6 +24,8 @@ interface AudienceSolution {
   heading: string;
   challenge: string;
   benefit: string;
+  imageSrc: string;
+  imageAlt: string;
   examples: string[];
   serviceLinks: Array<{ label: string; href: string }>;
   ctaLabel: string;
@@ -36,6 +42,8 @@ const AUDIENCE_SOLUTIONS: AudienceSolution[] = [
       "Many growing businesses rely on outdated pages, scattered chat messages, and manual follow-ups that make it hard to track incoming leads.",
     benefit:
       "Likely benefit: a clearer online presence and less time lost chasing enquiry details manually.",
+    imageSrc: "/images/audience-businesses.jpg",
+    imageAlt: "Business professionals reviewing digital workflows in a bright office",
     examples: [
       "Credible service website with structured enquiry capture",
       "Form-to-dashboard lead tracking and follow-up reminders",
@@ -60,6 +68,8 @@ const AUDIENCE_SOLUTIONS: AudienceSolution[] = [
       "Schools often answer the same admissions questions repeatedly across phone and email while managing paper-heavy forms and announcements.",
     benefit:
       "Likely benefit: better first impressions for parents and fewer repetitive administrative interruptions.",
+    imageSrc: "/images/audience-schools.jpg",
+    imageAlt: "Educators reviewing digital schedules and admissions workflows",
     examples: [
       "Clear school website covering programmes, calendar, and admissions",
       "Structured online enquiry and admissions intake workflows",
@@ -84,6 +94,8 @@ const AUDIENCE_SOLUTIONS: AudienceSolution[] = [
       "Mission-led teams need partners, volunteers, and beneficiaries to trust what they do, without spending hours wrangling spreadsheets and intake forms.",
     benefit:
       "Likely benefit: stronger credibility with partners and smoother programme intake workflows.",
+    imageSrc: "/images/audience-ngos.jpg",
+    imageAlt: "NGO coordinators collaborating around a laptop and programme notes",
     examples: [
       "Clean organisation website highlighting programmes and initiatives",
       "Volunteer, partnership, and enquiry forms routed cleanly",
@@ -108,6 +120,8 @@ const AUDIENCE_SOLUTIONS: AudienceSolution[] = [
       "Early-stage founders and independent consultants need clear scope, reliable execution, and technology that can grow without unnecessary complexity.",
     benefit:
       "Likely benefit: a faster path to a working launch with clean code you can build on later.",
+    imageSrc: "/images/audience-startups.jpg",
+    imageAlt: "Startup founder sketching product architecture next to a laptop",
     examples: [
       "Web app MVPs and cross-platform mobile applications",
       "API and backend development built for future iteration",
@@ -128,6 +142,13 @@ const AUDIENCE_SOLUTIONS: AudienceSolution[] = [
 export default function SolutionsPage() {
   return (
     <PublicShell>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Solutions", path: "/solutions" },
+        ])}
+      />
+
       <PageHero
         eyebrow="Solutions"
         title="Digital solutions shaped for how your organisation works"
@@ -183,34 +204,45 @@ export default function SolutionsPage() {
                 </div>
 
                 <div className={isSurface ? styles.reversePanel : undefined}>
-                  <SurfaceCard
-                    tone={isSurface ? "paper" : "surface"}
-                    footer={
-                      <AppButton
-                        variant="primary"
-                        pill
-                        href={contactHref}
-                        showArrow
-                      >
-                        {item.ctaLabel}
-                      </AppButton>
-                    }
-                  >
-                    <h3 className={styles.panelHeading}>Practical examples</h3>
-                    <ul className={styles.checkList}>
-                      {item.examples.map((example) => (
-                        <li key={example} className={styles.checkItem}>
-                          <Check
-                            size={16}
-                            strokeWidth={2.2}
-                            className={styles.checkIcon}
-                            aria-hidden="true"
-                          />
-                          <span>{example}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </SurfaceCard>
+                  <HoverLift>
+                    <SurfaceCard
+                      tone={isSurface ? "paper" : "surface"}
+                      footer={
+                        <AppButton
+                          variant="primary"
+                          pill
+                          href={contactHref}
+                          showArrow
+                        >
+                          {item.ctaLabel}
+                        </AppButton>
+                      }
+                    >
+                      <div className={styles.panelMedia}>
+                        <Image
+                          src={item.imageSrc}
+                          alt={item.imageAlt}
+                          fill
+                          sizes="(max-width: 959px) 100vw, 44vw"
+                          className={styles.panelImage}
+                        />
+                      </div>
+                      <h3 className={styles.panelHeading}>Practical examples</h3>
+                      <ul className={styles.checkList}>
+                        {item.examples.map((example) => (
+                          <li key={example} className={styles.checkItem}>
+                            <Check
+                              size={16}
+                              strokeWidth={2.2}
+                              className={styles.checkIcon}
+                              aria-hidden="true"
+                            />
+                            <span>{example}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </SurfaceCard>
+                  </HoverLift>
                 </div>
               </div>
             </ScrollReveal>

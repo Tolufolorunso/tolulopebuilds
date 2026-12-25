@@ -1,6 +1,8 @@
 .form {
+  position: relative;
   display: grid;
   gap: var(--space-5);
+  overflow-x: clip;
 }
 
 .row {
@@ -11,10 +13,14 @@
 
 .honeypot {
   position: absolute;
-  left: -9999px;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .errorBanner {
@@ -37,11 +43,14 @@
 
 .submitRow {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--space-4);
   padding-top: var(--space-2);
+}
+
+.submitButtonWrap {
+  width: 100%;
 }
 
 .note {
@@ -61,5 +70,16 @@
 @media (min-width: 640px) {
   .row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .submitRow {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .submitButtonWrap {
+    width: auto;
+    flex-shrink: 0;
   }
 }

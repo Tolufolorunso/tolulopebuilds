@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import Image from "next/image";
 import {
   Check,
   Code2,
@@ -7,22 +7,16 @@ import {
   MessageSquareText,
 } from "lucide-react";
 import { PageHero, Section } from "@/components/layout";
+import { HoverLift } from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
 import {
-  AppButton,
-  ScrollReveal,
-  StateView,
-  SurfaceCard,
-} from "@/components/ui";
-import {
-  getServiceEditorialDetails,
+  getStaticServices,
   type ServiceIconKey,
 } from "@/lib/config/services";
-import {
-  getVisibleServices,
-  type PublicServiceRecord,
-} from "@/lib/db/queries/public";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import styles from "./services.module.css";
 
 export const metadata = buildPageMetadata({
@@ -46,106 +40,18 @@ function renderServiceIcon(iconKey: ServiceIconKey) {
   }
 }
 
-async function ServicesCatalog() {
-  let serviceList: PublicServiceRecord[] = [];
-  let loadFailed = false;
-
-  try {
-    serviceList = await getVisibleServices();
-  } catch {
-    loadFailed = true;
-  }
-
-  if (loadFailed) {
-    return (
-      <StateView
-        variant="error"
-        title="We couldn’t load this information. Please try again."
-        description="Our services list is temporarily unavailable. You can still share your project details directly."
-        action={
-          <AppButton variant="primary" pill href="/contact" showArrow>
-            Start a Project
-          </AppButton>
-        }
-      />
-    );
-  }
-
-  if (serviceList.length === 0) {
-    return (
-      <StateView
-        variant="empty"
-        title="No services are currently listed."
-        description="Please reach out through the enquiry form and tell us what you would like to build."
-        action={
-          <AppButton variant="primary" pill href="/contact" showArrow>
-            Start a Project
-          </AppButton>
-        }
-      />
-    );
-  }
-
-  return (
-    <div className={styles.grid}>
-      {serviceList.map((service, index) => {
-        const editorial = getServiceEditorialDetails(service.slug);
-        return (
-          <ScrollReveal key={service.id} delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}>
-            <SurfaceCard
-              interactive
-              icon={renderServiceIcon(editorial.iconKey)}
-              footer={
-                <AppButton
-                  variant="text"
-                  href={`/services/${service.slug}`}
-                  showArrow
-                >
-                  Explore {service.title}
-                </AppButton>
-              }
-            >
-              <h2 className={styles.cardTitle}>{service.title}</h2>
-              <p className={styles.cardLead}>{service.shortDescription}</p>
-
-              {service.deliverables.length > 0 ? (
-                <>
-                  <div className={styles.metaLabel}>Deliverables</div>
-                  <ul className={styles.checkList}>
-                    {service.deliverables.map((item) => (
-                      <li key={item} className={styles.checkItem}>
-                        <Check
-                          size={16}
-                          strokeWidth={2.2}
-                          className={styles.checkIcon}
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-
-              <div className={styles.metaLabel}>Good fit for</div>
-              <div className={styles.useCases}>
-                {editorial.useCases.map((useCase) => (
-                  <span key={useCase} className={styles.usePill}>
-                    {useCase}
-                  </span>
-                ))}
-              </div>
-            </SurfaceCard>
-          </ScrollReveal>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function ServicesPage() {
+  const serviceList = getStaticServices();
+
   return (
     <PublicShell>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services" },
+        ])}
+      />
+
       <PageHero
         eyebrow="Services"
         title="Practical digital services built around your goals"
@@ -153,17 +59,86 @@ export default function ServicesPage() {
       />
 
       <Section tone="paper">
-        <Suspense
-          fallback={
-            <StateView
-              variant="loading"
-              title="Loading services"
-              description="Fetching our current service offerings."
-            />
-          }
-        >
-          <ServicesCatalog />
-        </Suspense>
+        <ScrollReveal>
+          <div className={styles.showcaseBanner}>
+            <div>
+              <h2 className={styles.showcaseHeading}>
+                Focused craftsmanship, scoped transparently from day one
+              </h2>
+              <p className={styles.showcaseText}>
+                Rather than spreading thin across dozens of unrelated offerings,
+                we focus on four connected disciplines that solve real website,
+                workflow, AI, and custom application needs for growing
+                organisations.
+              </p>
+            </div>
+            <div className={styles.showcaseMedia}>
+              <Image
+                src="/images/services-craft.jpg"
+                alt="Clean modern web and mobile product design on a bright minimalist studio desk"
+                fill
+                sizes="(max-width: 767px) 100vw, 42vw"
+                className={styles.showcaseImage}
+              />
+            </div>
+          </div>
+        </ScrollReveal>
+
+        <div className={styles.grid}>
+          {serviceList.map((service, index) => (
+            <ScrollReveal
+              key={service.id}
+              delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}
+            >
+              <HoverLift>
+                <SurfaceCard
+                  interactive
+                  icon={renderServiceIcon(service.iconKey)}
+                  footer={
+                    <AppButton
+                      variant="text"
+                      href={`/services/${service.slug}`}
+                      showArrow
+                    >
+                      Explore {service.title}
+                    </AppButton>
+                  }
+                >
+                  <h2 className={styles.cardTitle}>{service.title}</h2>
+                  <p className={styles.cardLead}>{service.shortDescription}</p>
+
+                  {service.deliverables.length > 0 ? (
+                    <>
+                      <div className={styles.metaLabel}>Deliverables</div>
+                      <ul className={styles.checkList}>
+                        {service.deliverables.map((item) => (
+                          <li key={item} className={styles.checkItem}>
+                            <Check
+                              size={16}
+                              strokeWidth={2.2}
+                              className={styles.checkIcon}
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
+
+                  <div className={styles.metaLabel}>Good fit for</div>
+                  <div className={styles.useCases}>
+                    {service.useCases.map((useCase) => (
+                      <span key={useCase} className={styles.usePill}>
+                        {useCase}
+                      </span>
+                    ))}
+                  </div>
+                </SurfaceCard>
+              </HoverLift>
+            </ScrollReveal>
+          ))}
+        </div>
       </Section>
 
       <Section tone="paper" className={styles.helperSection}>

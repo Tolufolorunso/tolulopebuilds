@@ -1,3 +1,16 @@
+.visualFrame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-8);
+}
+
+.visualImage {
+  object-fit: cover;
+}
+
 .detailGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

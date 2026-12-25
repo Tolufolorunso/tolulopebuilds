@@ -75,10 +75,10 @@ export function FormField({
         }}
         sx={{
           "& .MuiOutlinedInput-root": {
-            minHeight: 44,
+            minHeight: 46,
             borderRadius: "var(--radius-sm)",
             backgroundColor: "var(--color-paper)",
-            fontSize: "0.9375rem",
+            fontSize: "1rem",
             color: "var(--color-ink)",
             "& fieldset": {
               borderColor: error ? "var(--color-danger-accent)" : "var(--color-border)",
