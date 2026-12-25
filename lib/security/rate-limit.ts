@@ -118,6 +118,8 @@ export function getClientIpKey(headers: Headers): string {
 
 const globalForRateLimit = globalThis as typeof globalThis & {
   __tolulopebuildsContactRateLimiter?: SlidingWindowRateLimiter;
+  __tolulopebuildsLoginRateLimiter?: SlidingWindowRateLimiter;
+  __tolulopebuildsPasswordResetRateLimiter?: SlidingWindowRateLimiter;
 };
 
 export function getContactRateLimiter(): SlidingWindowRateLimiter {
@@ -130,4 +132,28 @@ export function getContactRateLimiter(): SlidingWindowRateLimiter {
       });
   }
   return globalForRateLimit.__tolulopebuildsContactRateLimiter;
+}
+
+export function getLoginRateLimiter(): SlidingWindowRateLimiter {
+  if (!globalForRateLimit.__tolulopebuildsLoginRateLimiter) {
+    globalForRateLimit.__tolulopebuildsLoginRateLimiter =
+      new SlidingWindowRateLimiter({
+        limit: 10,
+        windowMs: 15 * 60 * 1000,
+        maxEntries: 2000,
+      });
+  }
+  return globalForRateLimit.__tolulopebuildsLoginRateLimiter;
+}
+
+export function getPasswordResetRateLimiter(): SlidingWindowRateLimiter {
+  if (!globalForRateLimit.__tolulopebuildsPasswordResetRateLimiter) {
+    globalForRateLimit.__tolulopebuildsPasswordResetRateLimiter =
+      new SlidingWindowRateLimiter({
+        limit: 5,
+        windowMs: 15 * 60 * 1000,
+        maxEntries: 2000,
+      });
+  }
+  return globalForRateLimit.__tolulopebuildsPasswordResetRateLimiter;
 }

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:generate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate",
-    "db:seed:services": "node --env-file=.env.local lib/db/seed-services.mjs"
+    "db:seed:services": "node --env-file=.env.local lib/db/seed-services.mjs",
+    "db:bootstrap:admin": "node --env-file=.env.local lib/db/bootstrap-admin.mjs"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
