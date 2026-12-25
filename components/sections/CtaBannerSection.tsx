@@ -1,11 +1,12 @@
 import { Section } from "@/components/layout";
-import { AppButton, ScrollReveal } from "@/components/ui";
+import { ScrollScaleSection } from "@/components/motion";
+import { AppButton } from "@/components/ui";
 import styles from "./CtaBannerSection.module.css";
 
 export function CtaBannerSection() {
   return (
     <Section tone="paper" className={styles.section}>
-      <ScrollReveal>
+      <ScrollScaleSection>
         <div className={styles.banner}>
           <div className={styles.copy}>
             <h2 className={styles.title}>Have a project in mind?</h2>
@@ -20,7 +21,7 @@ export function CtaBannerSection() {
             </AppButton>
           </div>
         </div>
-      </ScrollReveal>
+      </ScrollScaleSection>
     </Section>
   );
 }

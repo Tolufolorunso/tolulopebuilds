@@ -1,6 +1,6 @@
 import { Section, SectionHeader } from "@/components/layout";
-import { HoverLift } from "@/components/motion";
-import { AppButton, ProjectCard, ScrollReveal } from "@/components/ui";
+import { EditorialReveal, HoverLift } from "@/components/motion";
+import { AppButton, ProjectCard } from "@/components/ui";
 import {
   getPublishedProjects,
   type PublicProjectSummary,
@@ -27,7 +27,7 @@ export async function SelectedWorkSection() {
 
   return (
     <Section id="work" tone="paper">
-      <ScrollReveal>
+      <EditorialReveal direction="up" distance={20}>
         <SectionHeader
           title="Selected Work"
           description="Published projects from our studio catalogue, honestly labelled by type."
@@ -37,19 +37,20 @@ export async function SelectedWorkSection() {
             </AppButton>
           }
         />
-      </ScrollReveal>
+      </EditorialReveal>
 
       <div className={styles.grid}>
-        {projectRows.map((project, index) => {
-          const delay = Math.min(index + 1, 3) as 1 | 2 | 3;
-          return (
-            <ScrollReveal key={project.id} delay={delay}>
-              <HoverLift>
-                <ProjectCard project={project} />
-              </HoverLift>
-            </ScrollReveal>
-          );
-        })}
+        {projectRows.map((project, index) => (
+          <EditorialReveal
+            key={project.id}
+            direction="scale"
+            delay={index * 0.085}
+          >
+            <HoverLift y={-5}>
+              <ProjectCard project={project} />
+            </HoverLift>
+          </EditorialReveal>
+        ))}
       </div>
     </Section>
   );

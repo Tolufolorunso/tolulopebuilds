@@ -8,8 +8,8 @@ import {
   Settings2,
 } from "lucide-react";
 import { Section, SectionHeader } from "@/components/layout";
-import { HoverLift } from "@/components/motion";
-import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
+import { EditorialReveal, HoverLift } from "@/components/motion";
+import { AppButton, SurfaceCard } from "@/components/ui";
 import { getStaticServices } from "@/lib/config/services";
 import styles from "./ServicesSection.module.css";
 
@@ -33,7 +33,7 @@ export function ServicesSection() {
 
   return (
     <Section id="services" tone="paper">
-      <ScrollReveal>
+      <EditorialReveal direction="up" distance={20}>
         <SectionHeader
           title="Our Core Services"
           description="Practical digital solutions shaped around your business goals."
@@ -43,39 +43,41 @@ export function ServicesSection() {
             </AppButton>
           }
         />
-      </ScrollReveal>
+      </EditorialReveal>
 
       <div className={styles.grid}>
-        {serviceRows.slice(0, 4).map((service, index) => {
-          const delay = Math.min(index + 1, 4) as 1 | 2 | 3 | 4;
-          return (
-            <ScrollReveal key={service.id} delay={delay}>
-              <HoverLift>
-                <Link
-                  href={`/services/${service.slug}`}
-                  className={styles.cardLink}
+        {serviceRows.slice(0, 4).map((service, index) => (
+          <EditorialReveal
+            key={service.id}
+            direction={index % 2 === 0 ? "left" : "right"}
+            distance={18}
+            delay={index * 0.075}
+          >
+            <HoverLift y={-5}>
+              <Link
+                href={`/services/${service.slug}`}
+                className={styles.cardLink}
+              >
+                <SurfaceCard
+                  interactive
+                  className={styles.card}
+                  footer={
+                    <span className={styles.learnMore}>
+                      Learn more
+                      <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+                    </span>
+                  }
                 >
-                  <SurfaceCard
-                    interactive
-                    className={styles.card}
-                    footer={
-                      <span className={styles.learnMore}>
-                        Learn more
-                        <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-                      </span>
-                    }
-                  >
-                    <div className={styles.icon}>{getServiceIcon(service.slug)}</div>
-                    <h3 className={styles.title}>{service.title}</h3>
-                    <p className={styles.description}>
-                      {service.shortDescription}
-                    </p>
-                  </SurfaceCard>
-                </Link>
-              </HoverLift>
-            </ScrollReveal>
-          );
-        })}
+                  <div className={styles.icon}>{getServiceIcon(service.slug)}</div>
+                  <h3 className={styles.title}>{service.title}</h3>
+                  <p className={styles.description}>
+                    {service.shortDescription}
+                  </p>
+                </SurfaceCard>
+              </Link>
+            </HoverLift>
+          </EditorialReveal>
+        ))}
       </div>
     </Section>
   );

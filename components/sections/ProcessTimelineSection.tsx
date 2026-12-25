@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "motion/react";
+import { useRef } from "react";
 import { Section, SectionHeader } from "@/components/layout";
+import { EditorialReveal } from "@/components/motion";
 import styles from "./ProcessTimelineSection.module.css";
 
 const STEPS = [
@@ -29,53 +36,58 @@ const STEPS = [
 
 export function ProcessTimelineSection() {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(
-    () => typeof window !== "undefined" && !("IntersectionObserver" in window)
-  );
-
-  useEffect(() => {
-    const node = trackRef.current;
-    if (!node || visible) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [visible]);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start 82%", "end 52%"],
+  });
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   return (
     <Section id="process" tone="paper">
-      <SectionHeader
-        title="How We Work"
-        description="A straightforward four-step process from first conversation to handover."
-      />
-      <div
-        ref={trackRef}
-        className={`${styles.track} ${visible ? styles.trackVisible : ""}`.trim()}
-      >
-        <div className={styles.line} aria-hidden="true">
-          <div className={styles.lineFill} />
+      <EditorialReveal direction="up" distance={20}>
+        <SectionHeader
+          title="How We Work"
+          description="A straightforward four-step process from first conversation to handover."
+        />
+      </EditorialReveal>
+
+      <div ref={trackRef} className={styles.track}>
+        <div className={styles.mobileLine} aria-hidden="true">
+          <motion.div
+            className={styles.mobileLineFill}
+            style={{ scaleY: shouldReduceMotion ? 1 : progress }}
+          />
         </div>
-        {STEPS.map((step) => (
-          <article key={step.number} className={styles.step}>
-            <span className={styles.badge} aria-hidden="true">
-              {step.number}
-            </span>
-            <div>
-              <h3 className={styles.title}>{step.title}</h3>
-              <p className={styles.description}>{step.description}</p>
-            </div>
-          </article>
+
+        <div className={styles.line} aria-hidden="true">
+          <motion.div
+            className={styles.lineFill}
+            style={{ scaleX: shouldReduceMotion ? 1 : progress }}
+          />
+        </div>
+
+        {STEPS.map((step, index) => (
+          <EditorialReveal
+            key={step.number}
+            direction="up"
+            distance={18}
+            delay={index * 0.08}
+          >
+            <article className={styles.step}>
+              <span className={styles.badge} aria-hidden="true">
+                {step.number}
+              </span>
+              <div>
+                <h3 className={styles.title}>{step.title}</h3>
+                <p className={styles.description}>{step.description}</p>
+              </div>
+            </article>
+          </EditorialReveal>
         ))}
       </div>
     </Section>

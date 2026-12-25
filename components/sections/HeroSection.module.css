@@ -1,46 +1,3 @@
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes ambientFloat {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(1deg);
-  }
-}
-
-@keyframes ambientFloatReverse {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(7px);
-  }
-}
-
-@keyframes pulseDot {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.35);
-    opacity: 0.6;
-  }
-}
-
 .hero {
   position: relative;
   overflow: hidden;
@@ -76,35 +33,6 @@
   gap: var(--space-5);
 }
 
-.anim {
-  opacity: 0;
-  animation: fadeUp 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.anim1 {
-  animation-delay: 40ms;
-}
-
-.anim2 {
-  animation-delay: 120ms;
-}
-
-.anim3 {
-  animation-delay: 200ms;
-}
-
-.anim4 {
-  animation-delay: 280ms;
-}
-
-.anim5 {
-  animation-delay: 360ms;
-}
-
-.animVisual {
-  animation-delay: 160ms;
-}
-
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -125,7 +53,6 @@
   border-radius: var(--radius-pill);
   background-color: var(--color-primary);
   flex-shrink: 0;
-  animation: pulseDot 2.6s ease-in-out infinite;
 }
 
 .title {
@@ -198,7 +125,6 @@
   border-top-color: transparent;
   border-left-color: transparent;
   pointer-events: none;
-  animation: ambientFloat 9s ease-in-out infinite;
 }
 
 .arcInner {
@@ -210,7 +136,6 @@
   border-radius: var(--radius-pill);
   background-color: var(--color-primary-soft);
   pointer-events: none;
-  animation: ambientFloatReverse 7.5s ease-in-out infinite;
 }
 
 .mediaFrame {
@@ -267,13 +192,11 @@
 .chipTop {
   top: 10px;
   left: 0;
-  animation: ambientFloat 7s ease-in-out infinite;
 }
 
 .chipBottom {
   bottom: 8px;
   right: 4px;
-  animation: ambientFloatReverse 8s ease-in-out infinite;
 }
 
 @media (max-width: 479px) {
@@ -283,19 +206,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim {
-    opacity: 1;
-    animation: none;
-  }
-
-  .eyebrowDot,
-  .arc,
-  .arcInner,
-  .chipTop,
-  .chipBottom {
-    animation: none;
-  }
-
   .mediaArt {
     transition: none;
   }

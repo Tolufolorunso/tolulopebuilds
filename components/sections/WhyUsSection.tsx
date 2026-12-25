@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Clock, FileCheck2, ShieldCheck, Target, UserCheck } from "lucide-react";
 import { Section } from "@/components/layout";
-import { ScrollReveal } from "@/components/ui";
+import { EditorialReveal, ParallaxLayer } from "@/components/motion";
 import styles from "./WhyUsSection.module.css";
 
 export interface WhyUsSectionProps {
@@ -37,8 +37,8 @@ export function WhyUsSection({
   return (
     <Section id="why-us" tone="surface" bordered>
       <div className={styles.grid}>
-        <ScrollReveal delay={1}>
-          <div className={styles.media}>
+        <EditorialReveal direction="left" distance={22}>
+          <ParallaxLayer offset={14} className={styles.media}>
             <Image
               src={imageSrc}
               alt="Bright minimalist Tolulopebuilds digital engineering workspace"
@@ -46,27 +46,40 @@ export function WhyUsSection({
               sizes="(max-width: 1023px) 100vw, 33vw"
               className={styles.mediaContent}
             />
-          </div>
-        </ScrollReveal>
+          </ParallaxLayer>
+        </EditorialReveal>
 
-        <ScrollReveal delay={2} className={styles.center}>
+        <EditorialReveal
+          direction="up"
+          distance={20}
+          delay={0.08}
+          className={styles.center}
+        >
           <h2 className={styles.heading}>Why work with Tolulopebuilds</h2>
           <ul className={styles.principles}>
-            {PRINCIPLES.map((item) => {
+            {PRINCIPLES.map((item, index) => {
               const Icon = item.icon;
               return (
-                <li key={item.text} className={styles.principle}>
-                  <span className={styles.principleIcon} aria-hidden="true">
-                    <Icon size={17} strokeWidth={2} />
-                  </span>
-                  <p className={styles.principleText}>{item.text}</p>
+                <li key={item.text}>
+                  <EditorialReveal
+                    direction="up"
+                    distance={12}
+                    duration={0.52}
+                    delay={0.1 + index * 0.055}
+                    className={styles.principle}
+                  >
+                    <span className={styles.principleIcon} aria-hidden="true">
+                      <Icon size={17} strokeWidth={2} />
+                    </span>
+                    <p className={styles.principleText}>{item.text}</p>
+                  </EditorialReveal>
                 </li>
               );
             })}
           </ul>
-        </ScrollReveal>
+        </EditorialReveal>
 
-        <ScrollReveal delay={3}>
+        <EditorialReveal direction="right" distance={22} delay={0.15}>
           <aside className={styles.highlight} aria-label="Studio structure">
             <div className={styles.stat}>
               <div className={styles.statValue}>4 Services</div>
@@ -82,7 +95,7 @@ export function WhyUsSection({
               </div>
             </div>
           </aside>
-        </ScrollReveal>
+        </EditorialReveal>
       </div>
     </Section>
   );

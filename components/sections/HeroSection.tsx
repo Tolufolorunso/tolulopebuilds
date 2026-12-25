@@ -1,7 +1,12 @@
 import Image from "next/image";
 import { Check, Code2, Globe, ShieldCheck, Sparkles } from "lucide-react";
 import { PageContainer } from "@/components/layout";
-import { FadeIn, StaggerGroup, StaggerItem } from "@/components/motion";
+import {
+  EditorialReveal,
+  ParallaxLayer,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion";
 import { AppButton } from "@/components/ui";
 import styles from "./HeroSection.module.css";
 
@@ -16,7 +21,7 @@ export function HeroSection({
     <section id="top" className={styles.hero}>
       <PageContainer>
         <div className={styles.grid}>
-          <StaggerGroup immediate staggerDelay={0.07} className={styles.copy}>
+          <StaggerGroup immediate staggerDelay={0.075} className={styles.copy}>
             <StaggerItem y={14}>
               <span className={styles.eyebrow}>
                 <span className={styles.eyebrowDot} aria-hidden="true" />
@@ -68,18 +73,35 @@ export function HeroSection({
             </StaggerItem>
           </StaggerGroup>
 
-          <FadeIn immediate delay={0.14} y={18} scale={0.985} className={styles.stage}>
-            <div className={styles.arc} aria-hidden="true" />
-            <div className={styles.arcInner} aria-hidden="true" />
+          <EditorialReveal
+            immediate
+            direction="scale"
+            delay={0.12}
+            className={styles.stage}
+          >
+            <ParallaxLayer offset={24} className={styles.arc} ariaHidden />
+            <ParallaxLayer
+              offset={-18}
+              className={styles.arcInner}
+              ariaHidden
+            />
 
-            <div className={`${styles.floatChip} ${styles.chipTop}`} aria-hidden="true">
+            <ParallaxLayer
+              offset={-22}
+              className={`${styles.floatChip} ${styles.chipTop}`}
+              ariaHidden
+            >
               <span className={styles.chipIcon}>
                 <Code2 size={15} strokeWidth={2} />
               </span>
               <span>Web &amp; Mobile Build</span>
-            </div>
+            </ParallaxLayer>
 
-            <div className={styles.mediaFrame}>
+            <ParallaxLayer
+              offset={14}
+              scaleRange={[0.985, 1.015]}
+              className={styles.mediaFrame}
+            >
               <Image
                 src={imageSrc}
                 alt="Tolulopebuilds founder working on a laptop in a bright minimalist studio"
@@ -88,15 +110,19 @@ export function HeroSection({
                 sizes="(max-width: 1023px) 100vw, 48vw"
                 className={styles.mediaArt}
               />
-            </div>
+            </ParallaxLayer>
 
-            <div className={`${styles.floatChip} ${styles.chipBottom}`} aria-hidden="true">
+            <ParallaxLayer
+              offset={-26}
+              className={`${styles.floatChip} ${styles.chipBottom}`}
+              ariaHidden
+            >
               <span className={styles.chipIcon}>
                 <Sparkles size={15} strokeWidth={2} />
               </span>
               <span>Automation &amp; AI</span>
-            </div>
-          </FadeIn>
+            </ParallaxLayer>
+          </EditorialReveal>
         </div>
       </PageContainer>
     </section>

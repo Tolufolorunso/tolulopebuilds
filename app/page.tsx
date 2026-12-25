@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ScrollProgressBar } from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -19,6 +20,7 @@ import {
 export default function Home() {
   return (
     <PublicShell>
+      <ScrollProgressBar />
       <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
       <HeroSection />
       <CapabilityStrip />

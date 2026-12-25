@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Section, SectionHeader } from "@/components/layout";
-import { HoverLift } from "@/components/motion";
-import { AppButton, ScrollReveal } from "@/components/ui";
+import { EditorialReveal, HoverLift } from "@/components/motion";
+import { AppButton } from "@/components/ui";
 import styles from "./WhoWeHelpSection.module.css";
 
 interface AudienceItem {
@@ -55,22 +55,25 @@ const AUDIENCES: AudienceItem[] = [
 export function WhoWeHelpSection({ images }: WhoWeHelpSectionProps) {
   return (
     <Section id="solutions" tone="surface" bordered>
-      <ScrollReveal>
+      <EditorialReveal direction="up" distance={20}>
         <SectionHeader
           align="center"
           title="Who We Help"
           description="Tailored digital solutions across businesses and organisations."
         />
-      </ScrollReveal>
+      </EditorialReveal>
 
       <div className={styles.grid}>
         {AUDIENCES.map((item, index) => {
           const src = images?.[item.id] ?? item.defaultImageSrc;
-          const delay = Math.min(index + 1, 4) as 1 | 2 | 3 | 4;
 
           return (
-            <ScrollReveal key={item.id} delay={delay}>
-              <HoverLift>
+            <EditorialReveal
+              key={item.id}
+              direction="scale"
+              delay={index * 0.08}
+            >
+              <HoverLift y={-6}>
                 <article className={styles.card}>
                   <div className={styles.media}>
                     <Image
@@ -95,7 +98,7 @@ export function WhoWeHelpSection({ images }: WhoWeHelpSectionProps) {
                   </div>
                 </article>
               </HoverLift>
-            </ScrollReveal>
+            </EditorialReveal>
           );
         })}
       </div>
