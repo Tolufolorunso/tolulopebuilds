@@ -63,13 +63,13 @@ export const LEGAL_LINKS: NavLink[] = [
   { label: "Terms", href: "/terms" },
 ];
 
-function sanitizeEmail(value: string | undefined): string | null {
+export function sanitizeEmail(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   if (!trimmed) return null;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : null;
 }
 
-function buildWhatsappUrl(value: string | undefined): string | null {
+export function buildWhatsappUrl(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   if (!trimmed) return null;
   const digits = trimmed.replace(/[^\d]/g, "");
@@ -78,7 +78,7 @@ function buildWhatsappUrl(value: string | undefined): string | null {
   return `https://wa.me/${digits}`;
 }
 
-function sanitizeHttpsUrl(value: string | undefined): string | null {
+export function sanitizeHttpsUrl(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   if (!trimmed) return null;
   try {
