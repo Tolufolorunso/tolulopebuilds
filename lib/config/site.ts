@@ -89,6 +89,19 @@ export function sanitizeHttpsUrl(value: string | null | undefined): string | nul
   }
 }
 
+export function sanitizeImageSrc(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  if (
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.startsWith("/\\")
+  ) {
+    return trimmed;
+  }
+  return sanitizeHttpsUrl(trimmed);
+}
+
 /**
  * Reads only non-secret public studio configuration from environment variables.
  * Unset or invalid contact, WhatsApp, and social values return null / empty arrays

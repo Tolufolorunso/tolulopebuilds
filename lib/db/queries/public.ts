@@ -1,4 +1,5 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { cache } from "react";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import {
   buildWhatsappUrl,
   getPublicSiteConfig,
@@ -100,7 +101,7 @@ export async function getVisibleServices(): Promise<PublicServiceRecord[]> {
   });
 }
 
-export async function getServiceBySlug(
+export const getServiceBySlug = cache(async function getServiceBySlug(
   slug: string
 ): Promise<PublicServiceRecord | null> {
   return runPublicQuery("getServiceBySlug", async () => {
@@ -121,11 +122,12 @@ export async function getServiceBySlug(
 
     return rows[0] ?? null;
   });
-}
+});
 
 export interface GetPublishedProjectsOptions {
   featuredOnly?: boolean;
   category?: string;
+  categories?: string[];
   limit?: number;
 }
 
@@ -139,15 +141,19 @@ export async function getPublishedProjects(
     if (options.featuredOnly) {
       conditions.push(eq(projects.isFeatured, true));
     }
-    if (options.category) {
+    if (options.categories && options.categories.length > 0) {
+      conditions.push(inArray(projects.category, options.categories));
+    } else if (options.category) {
       conditions.push(eq(projects.category, options.category));
     }
 
+    const truncatedLimit =
+      typeof options.limit === "number" && Number.isFinite(options.limit)
+        ? Math.trunc(options.limit)
+        : 0;
     const effectiveLimit =
-      typeof options.limit === "number" &&
-      Number.isFinite(options.limit) &&
-      options.limit > 0
-        ? Math.min(Math.trunc(options.limit), MAX_PUBLIC_PROJECTS_LIMIT)
+      truncatedLimit >= 1
+        ? Math.min(truncatedLimit, MAX_PUBLIC_PROJECTS_LIMIT)
         : MAX_PUBLIC_PROJECTS_LIMIT;
 
     const rows = await db
@@ -175,41 +181,43 @@ export async function getPublishedProjects(
   });
 }
 
-export async function getPublishedProjectBySlug(
-  slug: string
-): Promise<PublicProjectDetail | null> {
-  return runPublicQuery("getPublishedProjectBySlug", async () => {
-    const db = getDb();
-    const rows = await db
-      .select({
-        id: projects.id,
-        title: projects.title,
-        slug: projects.slug,
-        summary: projects.summary,
-        description: projects.description,
-        category: projects.category,
-        projectType: projects.projectType,
-        coverImageUrl: projects.coverImageUrl,
-        gallery: projects.gallery,
-        technologies: projects.technologies,
-        isFeatured: projects.isFeatured,
-        displayOrder: projects.displayOrder,
-        createdAt: projects.createdAt,
-        updatedAt: projects.updatedAt,
-      })
-      .from(projects)
-      .where(and(eq(projects.slug, slug), eq(projects.isPublished, true)))
-      .limit(1);
+export const getPublishedProjectBySlug = cache(
+  async function getPublishedProjectBySlug(
+    slug: string
+  ): Promise<PublicProjectDetail | null> {
+    return runPublicQuery("getPublishedProjectBySlug", async () => {
+      const db = getDb();
+      const rows = await db
+        .select({
+          id: projects.id,
+          title: projects.title,
+          slug: projects.slug,
+          summary: projects.summary,
+          description: projects.description,
+          category: projects.category,
+          projectType: projects.projectType,
+          coverImageUrl: projects.coverImageUrl,
+          gallery: projects.gallery,
+          technologies: projects.technologies,
+          isFeatured: projects.isFeatured,
+          displayOrder: projects.displayOrder,
+          createdAt: projects.createdAt,
+          updatedAt: projects.updatedAt,
+        })
+        .from(projects)
+        .where(and(eq(projects.slug, slug), eq(projects.isPublished, true)))
+        .limit(1);
 
-    const row = rows[0];
-    if (!row) return null;
+      const row = rows[0];
+      if (!row) return null;
 
-    return {
-      ...row,
-      projectType: row.projectType as ProjectType,
-    };
-  });
-}
+      return {
+        ...row,
+        projectType: row.projectType as ProjectType,
+      };
+    });
+  }
+);
 
 export async function getPublicSiteSettings(): Promise<PublicSiteSettingsRecord> {
   return runPublicQuery("getPublicSiteSettings", async () => {

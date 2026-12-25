@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import IconButton from "@mui/material/IconButton";
@@ -17,7 +17,49 @@ export interface SiteHeaderProps {
   primaryCta: NavLink;
 }
 
-export function SiteHeader({ navLinks, primaryCta }: SiteHeaderProps) {
+function SiteHeaderFallback({ navLinks, primaryCta }: SiteHeaderProps) {
+  return (
+    <header className={styles.header}>
+      <PageContainer>
+        <div className={styles.inner}>
+          <BrandLogo href="/" />
+          <nav aria-label="Primary navigation" className={styles.desktopNav}>
+            <ul className={styles.navList}>
+              {navLinks.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={styles.navLink}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className={styles.desktopActions}>
+            <AppButton variant="primary" pill href={primaryCta.href} showArrow>
+              {primaryCta.label}
+            </AppButton>
+          </div>
+          <div className={styles.mobileMenuTrigger}>
+            <IconButton
+              aria-label="Open menu"
+              sx={{
+                width: 44,
+                height: 44,
+                color: "var(--color-ink)",
+                border: "1px solid var(--color-border)",
+                borderRadius: "var(--radius-sm)",
+              }}
+            >
+              <Menu size={22} strokeWidth={2} aria-hidden="true" />
+            </IconButton>
+          </div>
+        </div>
+      </PageContainer>
+    </header>
+  );
+}
+
+function SiteHeaderInner({ navLinks, primaryCta }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -92,5 +134,13 @@ export function SiteHeader({ navLinks, primaryCta }: SiteHeaderProps) {
         primaryCta={primaryCta}
       />
     </header>
+  );
+}
+
+export function SiteHeader(props: SiteHeaderProps) {
+  return (
+    <Suspense fallback={<SiteHeaderFallback {...props} />}>
+      <SiteHeaderInner {...props} />
+    </Suspense>
   );
 }

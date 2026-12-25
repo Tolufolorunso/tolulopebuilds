@@ -96,7 +96,7 @@ export function SelectField({
           },
         }}
       >
-        <MenuItem value="" disabled>
+        <MenuItem value="" disabled={required}>
           <span style={{ color: "var(--color-muted)" }}>{placeholder}</span>
         </MenuItem>
         {options.map((option) => (
