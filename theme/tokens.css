@@ -17,6 +17,10 @@
   --color-primary-hover: #5140C4;
   --color-primary-light: #BD7BFF;
   --color-primary-soft: #F0EDFF;
+  --color-primary-ring: rgba(101, 84, 217, 0.28);
+  --color-header-bg: rgba(255, 255, 255, 0.94);
+  --color-footer-link-line: rgba(255, 255, 255, 0.55);
+  --color-backdrop: rgba(23, 21, 43, 0.36);
 
   /* Semantic text tokens (WCAG 2.2 AA on light surfaces) */
   --color-success: #067647;
@@ -68,7 +72,8 @@
   --shadow-xs: 0 1px 2px rgba(23, 21, 43, 0.04);
   --shadow-sm: 0 4px 12px rgba(23, 21, 43, 0.06);
   --shadow-md: 0 12px 28px rgba(23, 21, 43, 0.08);
-  --focus-ring: 0 0 0 3px rgba(101, 84, 217, 0.28);
+  --shadow-lg: 0 22px 48px rgba(23, 21, 43, 0.1);
+  --focus-ring: 0 0 0 3px var(--color-primary-ring);
 
   /* Motion */
   --transition-fast: 150ms ease;

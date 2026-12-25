@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import IconButton from "@mui/material/IconButton";
@@ -20,9 +20,17 @@ export interface SiteHeaderProps {
 export function SiteHeader({ navLinks, primaryCta }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setScrolled(window.scrollY > 12);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ""}`.trim()}>
       <PageContainer>
         <div className={styles.inner}>
           <BrandLogo href="/" />
@@ -49,7 +57,7 @@ export function SiteHeader({ navLinks, primaryCta }: SiteHeaderProps) {
           </nav>
 
           <div className={styles.desktopActions}>
-            <AppButton variant="primary" href={primaryCta.href} showArrow>
+            <AppButton variant="primary" pill href={primaryCta.href} showArrow>
               {primaryCta.label}
             </AppButton>
           </div>
