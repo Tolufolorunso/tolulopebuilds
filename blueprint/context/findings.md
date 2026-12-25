@@ -7,4 +7,10 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-_No findings recorded. `/audit` appends findings here when it finds them._
+### F-01 [P2] open - Unhandled promise rejection in ProjectFormModal audit-history fetch
+
+**File:** components/admin/ProjectFormModal.tsx:176-195
+**Found:** 2026-12-25 by /audit (scope: current; lens: quality)
+**Why it matters:** `loadDetail()` uses `try ... finally` without a `catch` block and is invoked with `void loadDetail()`. Closing the edit modal while the `/api/admin/projects/[id]` fetch is still in flight triggers `controller.abort()`, rejecting `fetch()` with `AbortError` as an unhandled promise rejection. A transient network error also surfaces as an unhandled rejection rather than a handled fallback.
+**Suggested fix:** Add a `catch` block in `loadDetail()` that returns silently when `controller.signal.aborted` is true and handles non-aborted failures gracefully (matching `ProjectsWorkspace.tsx`), optionally surfacing a brief fallback message when audit history cannot be loaded.
+**Resolution:**
