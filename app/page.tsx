@@ -3,6 +3,7 @@ import { ScrollProgressBar } from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
+  AiOperationsSection,
   CapabilityStrip,
   CtaBannerSection,
   HeroSection,
@@ -33,6 +34,7 @@ export default async function Home() {
       <HeroSection />
       <CapabilityStrip />
       <ServicesSection />
+      <AiOperationsSection />
       <WhoWeHelpSection />
       <Suspense fallback={null}>
         <SelectedWorkSection />

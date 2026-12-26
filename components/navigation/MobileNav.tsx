@@ -9,6 +9,7 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { AppButton } from "@/components/ui/AppButton";
 import type { NavLink } from "@/lib/config/site";
 import { useDialogFocusTrap } from "./useDialogFocusTrap";
+import { isNavLinkActive } from "./SiteHeader";
 import styles from "./SiteHeader.module.css";
 
 export interface MobileNavProps {
@@ -51,9 +52,7 @@ function MobileLinksActive({
   return (
     <ul className={styles.drawerList}>
       {navLinks.map((item) => {
-        const isActive =
-          pathname === item.href ||
-          (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+        const isActive = isNavLinkActive(pathname, item.href);
         return (
           <li key={item.href}>
             <Link

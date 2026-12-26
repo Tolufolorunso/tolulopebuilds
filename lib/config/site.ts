@@ -28,6 +28,8 @@ export interface PublicSiteConfig {
 }
 
 export const MAIN_NAV_LINKS: NavLink[] = [
+  { label: "Home", href: "/" },
+  { label: "AI Solutions", href: "/services/ai-solutions" },
   { label: "Services", href: "/services" },
   { label: "Solutions", href: "/solutions" },
   { label: "Our Work", href: "/work" },

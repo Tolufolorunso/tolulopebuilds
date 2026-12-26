@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageContainer, PageHero, Section } from "@/components/layout";
+import {
+  HoverLift,
+  ScrollProgressBar,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import { CtaBannerSection } from "@/components/sections";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   AppButton,
   ProjectCard,
-  ScrollReveal,
   StateView,
 } from "@/components/ui";
 import {
@@ -124,13 +129,15 @@ async function WorkPortfolioContent({
             }
           />
         ) : (
-          <div className={styles.projectGrid}>
-            {projectList.map((project, index) => (
-              <ScrollReveal key={project.id} delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}>
-                <ProjectCard project={project} />
-              </ScrollReveal>
+          <StaggerGroup staggerDelay={0.08} className={styles.projectGrid}>
+            {projectList.map((project) => (
+              <StaggerItem key={project.id} y={18}>
+                <HoverLift>
+                  <ProjectCard project={project} />
+                </HoverLift>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         )}
       </Section>
     </>
@@ -140,6 +147,7 @@ async function WorkPortfolioContent({
 export default function WorkPage({ searchParams }: WorkPageProps) {
   return (
     <PublicShell>
+      <ScrollProgressBar />
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },

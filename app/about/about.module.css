@@ -81,6 +81,7 @@
 
 .studioImage {
   object-fit: cover;
+  transform: scale(1.06);
 }
 
 .asideTitle {

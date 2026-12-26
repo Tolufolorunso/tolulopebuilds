@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageHero, Section, SectionHeader } from "@/components/layout";
+import {
+  EditorialReveal,
+  ParallaxLayer,
+  ScrollProgressBar,
+} from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import { CtaBannerSection } from "@/components/sections";
 import {
@@ -121,18 +126,22 @@ async function ProjectDetailContent({
 
       <Section tone="paper">
         {coverSrc ? (
-          <div className={styles.coverFrame}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={coverSrc}
-              alt={`${project.title} cover preview`}
-              className={styles.coverImage}
-            />
-          </div>
+          <EditorialReveal direction="scale" distance={18}>
+            <div className={styles.coverFrame}>
+              <ParallaxLayer offset={14} scaleRange={[1.01, 1.04]}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={coverSrc}
+                  alt={`${project.title} cover preview`}
+                  className={styles.coverImage}
+                />
+              </ParallaxLayer>
+            </div>
+          </EditorialReveal>
         ) : null}
 
         <div className={styles.layout}>
-          <div>
+          <EditorialReveal direction="left" distance={18}>
             {project.projectType === "concept" ? (
               <div className={styles.conceptNotice} role="note">
                 <strong>Concept project:</strong> Built internally by
@@ -154,9 +163,10 @@ async function ProjectDetailContent({
                 <p className={styles.paragraph}>{project.summary}</p>
               )}
             </div>
-          </div>
+          </EditorialReveal>
 
-          <aside>
+          <EditorialReveal direction="right" distance={18} delay={0.08}>
+            <aside>
             <SurfaceCard tone="surface">
               <div className={styles.metaGroup}>
                 <div>
@@ -183,7 +193,8 @@ async function ProjectDetailContent({
                 ) : null}
               </div>
             </SurfaceCard>
-          </aside>
+            </aside>
+          </EditorialReveal>
         </div>
       </Section>
 
@@ -195,15 +206,17 @@ async function ProjectDetailContent({
           />
           <div className={styles.galleryGrid}>
             {safeGallery.map((imageUrl, idx) => (
-              <div key={imageUrl} className={styles.galleryFrame}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imageUrl}
-                  alt={`${project.title} screenshot ${idx + 1}`}
-                  loading="lazy"
-                  className={styles.galleryImage}
-                />
-              </div>
+              <EditorialReveal key={imageUrl} direction="scale" delay={idx * 0.06}>
+                <div className={styles.galleryFrame}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imageUrl}
+                    alt={`${project.title} screenshot ${idx + 1}`}
+                    loading="lazy"
+                    className={styles.galleryImage}
+                  />
+                </div>
+              </EditorialReveal>
             ))}
           </div>
         </Section>
@@ -217,6 +230,7 @@ async function ProjectDetailContent({
 export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   return (
     <PublicShell>
+      <ScrollProgressBar />
       <Suspense
         fallback={
           <Section tone="paper">

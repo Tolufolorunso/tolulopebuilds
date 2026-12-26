@@ -7,10 +7,18 @@ import {
   MessageSquareText,
 } from "lucide-react";
 import { PageHero, Section } from "@/components/layout";
-import { HoverLift } from "@/components/motion";
+import {
+  EditorialReveal,
+  HoverLift,
+  ParallaxLayer,
+  ScrollProgressBar,
+  ScrollScaleSection,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
+import { AppButton, SurfaceCard } from "@/components/ui";
 import {
   getStaticServices,
   type ServiceIconKey,
@@ -45,6 +53,7 @@ export default function ServicesPage() {
 
   return (
     <PublicShell>
+      <ScrollProgressBar />
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -59,7 +68,7 @@ export default function ServicesPage() {
       />
 
       <Section tone="paper">
-        <ScrollReveal>
+        <EditorialReveal direction="up" distance={20}>
           <div className={styles.showcaseBanner}>
             <div>
               <h2 className={styles.showcaseHeading}>
@@ -73,23 +82,24 @@ export default function ServicesPage() {
               </p>
             </div>
             <div className={styles.showcaseMedia}>
-              <Image
-                src="/images/services-craft.jpg"
-                alt="Clean modern web and mobile product design on a bright minimalist studio desk"
-                fill
-                sizes="(max-width: 767px) 100vw, 42vw"
-                className={styles.showcaseImage}
-              />
+              <ParallaxLayer offset={14} scaleRange={[1, 1.03]}>
+                <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 10" }}>
+                  <Image
+                    src="/images/services-craft.jpg"
+                    alt="Clean modern web and mobile product design on a bright minimalist studio desk"
+                    fill
+                    sizes="(max-width: 767px) 100vw, 42vw"
+                    className={styles.showcaseImage}
+                  />
+                </div>
+              </ParallaxLayer>
             </div>
           </div>
-        </ScrollReveal>
+        </EditorialReveal>
 
-        <div className={styles.grid}>
-          {serviceList.map((service, index) => (
-            <ScrollReveal
-              key={service.id}
-              delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}
-            >
+        <StaggerGroup staggerDelay={0.08} className={styles.grid}>
+          {serviceList.map((service) => (
+            <StaggerItem key={service.id} y={18}>
               <HoverLift>
                 <SurfaceCard
                   interactive
@@ -104,6 +114,15 @@ export default function ServicesPage() {
                     </AppButton>
                   }
                 >
+                  <div className={styles.cardMedia}>
+                    <Image
+                      src={service.imageSrc}
+                      alt={service.imageAlt}
+                      fill
+                      sizes="(max-width: 767px) 100vw, 46vw"
+                      className={styles.cardImage}
+                    />
+                  </div>
                   <h2 className={styles.cardTitle}>{service.title}</h2>
                   <p className={styles.cardLead}>{service.shortDescription}</p>
 
@@ -136,13 +155,13 @@ export default function ServicesPage() {
                   </div>
                 </SurfaceCard>
               </HoverLift>
-            </ScrollReveal>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </Section>
 
       <Section tone="paper" className={styles.helperSection}>
-        <ScrollReveal>
+        <ScrollScaleSection>
           <div className={styles.helperBand}>
             <div>
               <h2 className={styles.helperTitle}>Not sure what you need yet?</h2>
@@ -158,7 +177,7 @@ export default function ServicesPage() {
               </AppButton>
             </div>
           </div>
-        </ScrollReveal>
+        </ScrollScaleSection>
       </Section>
     </PublicShell>
   );

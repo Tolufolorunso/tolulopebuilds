@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PageHero, Section } from "@/components/layout";
 import { PublicShell } from "@/components/navigation";
-import { ScrollReveal } from "@/components/ui";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import styles from "./legal.module.css";
 
@@ -16,14 +15,14 @@ export default function PrivacyPolicyPage() {
   return (
     <PublicShell>
       <PageHero
+        animate={false}
         eyebrow="Legal"
         title="Privacy Policy"
         description="This policy explains what personal information Tolulopebuilds collects through this website, why it is collected, and how you can ask for it to be updated or removed."
       />
 
       <Section tone="paper">
-        <ScrollReveal>
-          <article className={styles.article}>
+        <article className={styles.article}>
           <section className={styles.block}>
             <h2 className={styles.heading}>1. Information you provide</h2>
             <p className={styles.paragraph}>
@@ -98,7 +97,6 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
           </article>
-        </ScrollReveal>
       </Section>
     </PublicShell>
   );

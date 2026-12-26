@@ -4,7 +4,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Check } from "lucide-react";
 import { PageHero, Section, SectionHeader } from "@/components/layout";
-import { HoverLift } from "@/components/motion";
+import {
+  EditorialReveal,
+  HoverLift,
+  ParallaxLayer,
+  ScrollProgressBar,
+} from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import {
   CtaBannerSection,
@@ -15,7 +20,6 @@ import {
   AppButton,
   FaqAccordion,
   ProjectCard,
-  ScrollReveal,
   SurfaceCard,
 } from "@/components/ui";
 import {
@@ -90,14 +94,15 @@ async function RelatedServiceProjects({
       />
       <div className={styles.projectGrid}>
         {relatedProjects.map((project, index) => (
-          <ScrollReveal
+          <EditorialReveal
             key={project.id}
-            delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}
+            direction="scale"
+            delay={index * 0.08}
           >
             <HoverLift>
               <ProjectCard project={project} />
             </HoverLift>
-          </ScrollReveal>
+          </EditorialReveal>
         ))}
       </div>
     </Section>
@@ -118,6 +123,7 @@ export default async function ServiceDetailPage({
 
   return (
     <PublicShell>
+      <ScrollProgressBar />
       <JsonLd
         data={[
           buildServiceJsonLd(service),
@@ -149,20 +155,24 @@ export default async function ServiceDetailPage({
       />
 
       <Section tone="paper">
-        <ScrollReveal>
+        <EditorialReveal direction="scale" distance={18}>
           <div className={styles.visualFrame}>
-            <Image
-              src={service.imageSrc}
-              alt={service.imageAlt}
-              fill
-              sizes="(max-width: 1023px) 100vw, 1180px"
-              className={styles.visualImage}
-            />
+            <ParallaxLayer offset={18} scaleRange={[1.02, 1.06]}>
+              <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9" }}>
+                <Image
+                  src={service.imageSrc}
+                  alt={service.imageAlt}
+                  fill
+                  sizes="(max-width: 1023px) 100vw, 1180px"
+                  className={styles.visualImage}
+                />
+              </div>
+            </ParallaxLayer>
           </div>
-        </ScrollReveal>
+        </EditorialReveal>
 
         <div className={styles.detailGrid}>
-          <ScrollReveal>
+          <EditorialReveal direction="left" distance={18}>
             <h2 className={styles.sectionTitle}>Problems this service solves</h2>
             <p className={styles.sectionLead}>{service.problemsIntro}</p>
             <ul className={styles.checkList}>
@@ -178,9 +188,9 @@ export default async function ServiceDetailPage({
                 </li>
               ))}
             </ul>
-          </ScrollReveal>
+          </EditorialReveal>
 
-          <ScrollReveal delay={1}>
+          <EditorialReveal direction="right" distance={18} delay={0.08}>
             <SurfaceCard tone="surface">
               <h3 className={styles.asideHeading}>What can be delivered</h3>
               <ul className={styles.checkList}>
@@ -206,7 +216,7 @@ export default async function ServiceDetailPage({
                 ))}
               </div>
             </SurfaceCard>
-          </ScrollReveal>
+          </EditorialReveal>
         </div>
       </Section>
 
@@ -223,9 +233,9 @@ export default async function ServiceDetailPage({
           title="Common questions"
           description="Straight answers about scope, handover, and how we work."
         />
-        <ScrollReveal>
+        <EditorialReveal direction="up" distance={18}>
           <FaqAccordion items={service.faqs} />
-        </ScrollReveal>
+        </EditorialReveal>
       </Section>
 
       <CtaBannerSection />

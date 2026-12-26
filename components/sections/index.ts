@@ -1,6 +1,7 @@
 export { HeroSection, type HeroSectionProps } from "./HeroSection";
 export { CapabilityStrip } from "./CapabilityStrip";
 export { ServicesSection } from "./ServicesSection";
+export { AiOperationsSection } from "./AiOperationsSection";
 export { WhoWeHelpSection, type WhoWeHelpSectionProps } from "./WhoWeHelpSection";
 export { SelectedWorkSection } from "./SelectedWorkSection";
 export { WhyUsSection, type WhyUsSectionProps } from "./WhyUsSection";

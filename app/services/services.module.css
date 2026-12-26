@@ -20,6 +20,7 @@
 
 .showcaseImage {
   object-fit: cover;
+  transform: scale(1.06);
 }
 
 .showcaseHeading {
@@ -50,6 +51,20 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.015em;
+}
+
+.cardMedia {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  aspect-ratio: 16 / 10;
+  margin-bottom: var(--space-4);
+}
+
+.cardImage {
+  object-fit: cover;
+  transition: transform var(--transition-base);
 }
 
 .cardLead {

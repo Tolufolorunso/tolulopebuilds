@@ -27,13 +27,15 @@ export function SiteFooter({ config }: SiteFooterProps) {
             <div>
               <h2 className={styles.colTitle}>Company</h2>
               <ul className={styles.linkList}>
-                {config.mainNav.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className={styles.link}>
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                {config.mainNav
+                  .filter((item) => item.href !== "/services/ai-solutions")
+                  .map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className={styles.link}>
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
 

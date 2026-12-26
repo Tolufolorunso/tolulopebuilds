@@ -30,15 +30,27 @@ function DesktopNavLinksStatic({ navLinks }: { navLinks: NavLink[] }) {
   );
 }
 
+export function isNavLinkActive(pathname: string, href: string): boolean {
+  if (href === "/") {
+    return pathname === "/";
+  }
+  if (href === "/services") {
+    return (
+      pathname === "/services" ||
+      (pathname.startsWith("/services/") &&
+        pathname !== "/services/ai-solutions")
+    );
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 function DesktopNavLinksActive({ navLinks }: { navLinks: NavLink[] }) {
   const pathname = usePathname();
 
   return (
     <ul className={styles.navList}>
       {navLinks.map((item) => {
-        const isActive =
-          pathname === item.href ||
-          (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+        const isActive = isNavLinkActive(pathname, item.href);
         return (
           <li key={item.href}>
             <Link

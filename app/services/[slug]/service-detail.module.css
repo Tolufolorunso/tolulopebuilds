@@ -9,6 +9,7 @@
 
 .visualImage {
   object-fit: cover;
+  transform: scale(1.06);
 }
 
 .detailGrid {

@@ -1,11 +1,16 @@
 import Image from "next/image";
 import { Check } from "lucide-react";
 import { PageContainer, PageHero, Section } from "@/components/layout";
-import { HoverLift } from "@/components/motion";
+import {
+  EditorialReveal,
+  HoverLift,
+  ParallaxLayer,
+  ScrollProgressBar,
+} from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import { CtaBannerSection } from "@/components/sections";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
+import { AppButton, SurfaceCard } from "@/components/ui";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import styles from "./solutions.module.css";
@@ -69,7 +74,7 @@ const AUDIENCE_SOLUTIONS: AudienceSolution[] = [
     benefit:
       "Likely benefit: better first impressions for parents and fewer repetitive administrative interruptions.",
     imageSrc: "/images/audience-schools.jpg",
-    imageAlt: "Educators reviewing digital schedules and admissions workflows",
+    imageAlt: "Teacher guiding students at wooden desks with notebooks and a laptop in a bright sunlit classroom",
     examples: [
       "Clear school website covering programmes, calendar, and admissions",
       "Structured online enquiry and admissions intake workflows",
@@ -95,7 +100,7 @@ const AUDIENCE_SOLUTIONS: AudienceSolution[] = [
     benefit:
       "Likely benefit: stronger credibility with partners and smoother programme intake workflows.",
     imageSrc: "/images/audience-ngos.jpg",
-    imageAlt: "NGO coordinators collaborating around a laptop and programme notes",
+    imageAlt: "Community coordinators with a tablet and clipboard talking with local members during field outreach",
     examples: [
       "Clean organisation website highlighting programmes and initiatives",
       "Volunteer, partnership, and enquiry forms routed cleanly",
@@ -142,6 +147,7 @@ const AUDIENCE_SOLUTIONS: AudienceSolution[] = [
 export default function SolutionsPage() {
   return (
     <PublicShell>
+      <ScrollProgressBar />
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -182,70 +188,81 @@ export default function SolutionsPage() {
             tone={isSurface ? "surface" : "paper"}
             bordered={isSurface}
           >
-            <ScrollReveal>
-              <div className={styles.solutionGrid}>
-                <div className={isSurface ? styles.reverseCopy : undefined}>
-                  <span className={styles.eyebrow}>{item.eyebrow}</span>
-                  <h2 className={styles.heading}>{item.heading}</h2>
-                  <p className={styles.lead}>{item.challenge}</p>
-                  <div className={styles.benefitBox}>{item.benefit}</div>
-                  <div className={styles.serviceLinks}>
-                    {item.serviceLinks.map((link) => (
+            <div className={styles.solutionGrid}>
+              <EditorialReveal
+                direction={isSurface ? "right" : "left"}
+                distance={20}
+                className={isSurface ? styles.reverseCopy : undefined}
+              >
+                <span className={styles.eyebrow}>{item.eyebrow}</span>
+                <h2 className={styles.heading}>{item.heading}</h2>
+                <p className={styles.lead}>{item.challenge}</p>
+                <div className={styles.benefitBox}>{item.benefit}</div>
+                <div className={styles.serviceLinks}>
+                  {item.serviceLinks.map((link) => (
+                    <AppButton
+                      key={link.href}
+                      variant="text"
+                      href={link.href}
+                      showArrow
+                    >
+                      {link.label}
+                    </AppButton>
+                  ))}
+                </div>
+              </EditorialReveal>
+
+              <EditorialReveal
+                direction={isSurface ? "left" : "right"}
+                distance={20}
+                delay={0.08}
+                className={isSurface ? styles.reversePanel : undefined}
+              >
+                <HoverLift>
+                  <SurfaceCard
+                    tone={isSurface ? "paper" : "surface"}
+                    footer={
                       <AppButton
-                        key={link.href}
-                        variant="text"
-                        href={link.href}
+                        variant="primary"
+                        pill
+                        href={contactHref}
                         showArrow
                       >
-                        {link.label}
+                        {item.ctaLabel}
                       </AppButton>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={isSurface ? styles.reversePanel : undefined}>
-                  <HoverLift>
-                    <SurfaceCard
-                      tone={isSurface ? "paper" : "surface"}
-                      footer={
-                        <AppButton
-                          variant="primary"
-                          pill
-                          href={contactHref}
-                          showArrow
-                        >
-                          {item.ctaLabel}
-                        </AppButton>
-                      }
-                    >
-                      <div className={styles.panelMedia}>
-                        <Image
-                          src={item.imageSrc}
-                          alt={item.imageAlt}
-                          fill
-                          sizes="(max-width: 959px) 100vw, 44vw"
-                          className={styles.panelImage}
-                        />
-                      </div>
-                      <h3 className={styles.panelHeading}>Practical examples</h3>
-                      <ul className={styles.checkList}>
-                        {item.examples.map((example) => (
-                          <li key={example} className={styles.checkItem}>
-                            <Check
-                              size={16}
-                              strokeWidth={2.2}
-                              className={styles.checkIcon}
-                              aria-hidden="true"
-                            />
-                            <span>{example}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </SurfaceCard>
-                  </HoverLift>
-                </div>
-              </div>
-            </ScrollReveal>
+                    }
+                  >
+                    <div className={styles.panelMedia}>
+                      <ParallaxLayer offset={12} scaleRange={[1.02, 1.06]}>
+                        <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 10" }}>
+                          <Image
+                            src={item.imageSrc}
+                            alt={item.imageAlt}
+                            fill
+                            sizes="(max-width: 959px) 100vw, 44vw"
+                            className={styles.panelImage}
+                          />
+                        </div>
+                      </ParallaxLayer>
+                    </div>
+                    <h3 className={styles.panelHeading}>Practical examples</h3>
+                    <ul className={styles.checkList}>
+                      {item.examples.map((example) => (
+                        <li key={example} className={styles.checkItem}>
+                          <Check
+                            size={16}
+                            strokeWidth={2.2}
+                            className={styles.checkIcon}
+                            aria-hidden="true"
+                          />
+                          <span>{example}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </SurfaceCard>
+                </HoverLift>
+              </EditorialReveal>
+            </div>
           </Section>
         );
       })}

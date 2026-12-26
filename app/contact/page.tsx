@@ -3,9 +3,14 @@ import { Suspense } from "react";
 import { Check, Mail, MessageCircle } from "lucide-react";
 import { ContactForm } from "@/components/forms";
 import { PageHero, Section } from "@/components/layout";
+import {
+  EditorialReveal,
+  ParallaxLayer,
+  ScrollProgressBar,
+} from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
+import { AppButton, SurfaceCard } from "@/components/ui";
 import { CONTACT_INTRO_TEXT } from "@/lib/config/contact";
 import { getCachedPublicSiteConfig } from "@/lib/config/site-settings";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -47,6 +52,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
 
   return (
     <PublicShell>
+      <ScrollProgressBar />
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -62,25 +68,29 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
 
       <Section tone="paper">
         <div className={styles.grid}>
-          <ScrollReveal>
+          <EditorialReveal direction="left" distance={18}>
             <SurfaceCard tone="paper" className={styles.formCard}>
               <Suspense fallback={<ContactForm />}>
                 <ContactFormWithSearchParams searchParams={searchParams} />
               </Suspense>
             </SurfaceCard>
-          </ScrollReveal>
+          </EditorialReveal>
 
-          <ScrollReveal delay={1}>
+          <EditorialReveal direction="right" distance={18} delay={0.08}>
             <aside className={styles.sidebar}>
               <SurfaceCard tone="surface">
                 <div className={styles.sideMedia}>
-                  <Image
-                    src="/images/services-craft.jpg"
-                    alt="Tolulopebuilds studio desk with laptop and mobile product layout"
-                    fill
-                    sizes="(max-width: 959px) 100vw, 34vw"
-                    className={styles.sideImage}
-                  />
+                  <ParallaxLayer offset={12} scaleRange={[1.02, 1.06]}>
+                    <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 10" }}>
+                      <Image
+                        src="/images/services-craft.jpg"
+                        alt="Tolulopebuilds studio desk with laptop and mobile product layout"
+                        fill
+                        sizes="(max-width: 959px) 100vw, 34vw"
+                        className={styles.sideImage}
+                      />
+                    </div>
+                  </ParallaxLayer>
                 </div>
                 <h2 className={styles.sideTitle}>
                   What happens after you submit
@@ -148,7 +158,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                 </SurfaceCard>
               ) : null}
             </aside>
-          </ScrollReveal>
+          </EditorialReveal>
         </div>
       </Section>
     </PublicShell>

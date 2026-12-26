@@ -31,7 +31,7 @@ const AUDIENCES: AudienceItem[] = [
     title: "Schools & Education",
     subtitle: "Modernise your school",
     href: "/solutions#schools",
-    imageAlt: "School educators reviewing digital workflows in a bright contemporary office",
+    imageAlt: "Teacher guiding students at wooden desks with notebooks and a laptop in a bright sunlit classroom",
     defaultImageSrc: "/images/audience-schools.jpg",
   },
   {
@@ -39,7 +39,7 @@ const AUDIENCES: AudienceItem[] = [
     title: "NGOs & Foundations",
     subtitle: "Strengthen your mission",
     href: "/solutions#ngos",
-    imageAlt: "NGO coordinators collaborating on programme workflows",
+    imageAlt: "Community coordinators with a tablet and clipboard talking with local members during field outreach",
     defaultImageSrc: "/images/audience-ngos.jpg",
   },
   {

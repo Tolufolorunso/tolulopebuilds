@@ -1,14 +1,21 @@
 import Image from "next/image";
 import { Check, Compass, Layers, ShieldCheck, Wrench } from "lucide-react";
 import { PageHero, Section, SectionHeader } from "@/components/layout";
-import { HoverLift } from "@/components/motion";
+import {
+  EditorialReveal,
+  HoverLift,
+  ParallaxLayer,
+  ScrollProgressBar,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import {
   CtaBannerSection,
   ProcessTimelineSection,
 } from "@/components/sections";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
+import { AppButton, SurfaceCard } from "@/components/ui";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import styles from "./about.module.css";
@@ -57,6 +64,7 @@ const FOCUS_AREAS = [
 export default function AboutPage() {
   return (
     <PublicShell>
+      <ScrollProgressBar />
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -82,7 +90,7 @@ export default function AboutPage() {
 
       <Section tone="paper">
         <div className={styles.introGrid}>
-          <ScrollReveal>
+          <EditorialReveal direction="left" distance={18}>
             <h2 className={styles.sectionTitle}>Why Tolulopebuilds exists</h2>
             <div className={styles.prose}>
               <p className={styles.paragraph}>
@@ -104,18 +112,22 @@ export default function AboutPage() {
                 actually needs now, with room to grow when you are ready.
               </p>
             </div>
-          </ScrollReveal>
+          </EditorialReveal>
 
-          <ScrollReveal delay={1}>
+          <EditorialReveal direction="right" distance={18} delay={0.08}>
             <SurfaceCard tone="surface">
               <div className={styles.studioMedia}>
-                <Image
-                  src="/images/studio-workspace.jpg"
-                  alt="Tolulopebuilds minimalist digital engineering workspace"
-                  fill
-                  sizes="(max-width: 959px) 100vw, 40vw"
-                  className={styles.studioImage}
-                />
+                <ParallaxLayer offset={14} scaleRange={[1.02, 1.06]}>
+                  <div style={{ position: "relative", width: "100%", aspectRatio: "4 / 3" }}>
+                    <Image
+                      src="/images/studio-workspace.jpg"
+                      alt="Tolulopebuilds minimalist digital engineering workspace"
+                      fill
+                      sizes="(max-width: 959px) 100vw, 40vw"
+                      className={styles.studioImage}
+                    />
+                  </div>
+                </ParallaxLayer>
               </div>
               <h3 className={styles.asideTitle}>What we focus on</h3>
               <ul className={styles.checkList}>
@@ -132,7 +144,7 @@ export default function AboutPage() {
                 ))}
               </ul>
             </SurfaceCard>
-          </ScrollReveal>
+          </EditorialReveal>
         </div>
       </Section>
 
@@ -141,21 +153,18 @@ export default function AboutPage() {
           title="How we approach every project"
           description="Straightforward standards that guide design, engineering, and client communication."
         />
-        <div className={styles.principlesGrid}>
-          {STUDIO_PRINCIPLES.map((item, index) => (
-            <ScrollReveal
-              key={item.title}
-              delay={Math.min(index, 4) as 0 | 1 | 2 | 3 | 4}
-            >
+        <StaggerGroup staggerDelay={0.08} className={styles.principlesGrid}>
+          {STUDIO_PRINCIPLES.map((item) => (
+            <StaggerItem key={item.title} y={16}>
               <HoverLift>
                 <SurfaceCard tone="paper" icon={item.icon}>
                   <h3 className={styles.cardTitle}>{item.title}</h3>
                   <p className={styles.cardBody}>{item.description}</p>
                 </SurfaceCard>
               </HoverLift>
-            </ScrollReveal>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </Section>
 
       <ProcessTimelineSection />
