@@ -7,7 +7,7 @@ import { PublicShell } from "@/components/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppButton, ScrollReveal, SurfaceCard } from "@/components/ui";
 import { CONTACT_INTRO_TEXT } from "@/lib/config/contact";
-import { getPublicSiteConfig } from "@/lib/config/site";
+import { getCachedPublicSiteConfig } from "@/lib/config/site-settings";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import styles from "./contact.module.css";
@@ -42,8 +42,8 @@ async function ContactFormWithSearchParams({
   return <ContactForm initialService={rawService} />;
 }
 
-export default function ContactPage({ searchParams }: ContactPageProps) {
-  const siteConfig = getPublicSiteConfig();
+export default async function ContactPage({ searchParams }: ContactPageProps) {
+  const siteConfig = await getCachedPublicSiteConfig();
 
   return (
     <PublicShell>

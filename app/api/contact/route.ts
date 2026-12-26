@@ -145,8 +145,13 @@ export async function POST(request: Request) {
 
   await notifyOwnerOfEnquiry({
     enquiryId: insertedId,
+    fullName: data.fullName,
+    email: data.email,
+    company: data.company,
     service: data.service,
     country: data.country,
+    timeline: data.timeline,
+    projectDescription: data.projectDescription,
   });
 
   return NextResponse.json(

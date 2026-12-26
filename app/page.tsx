@@ -12,16 +12,24 @@ import {
   WhoWeHelpSection,
   WhyUsSection,
 } from "@/components/sections";
+import { getCachedPublicSiteConfig } from "@/lib/config/site-settings";
 import {
   buildOrganizationJsonLd,
   buildWebsiteJsonLd,
 } from "@/lib/seo/structured-data";
 
-export default function Home() {
+export default async function Home() {
+  const siteConfig = await getCachedPublicSiteConfig();
+
   return (
     <PublicShell>
       <ScrollProgressBar />
-      <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
+      <JsonLd
+        data={[
+          buildOrganizationJsonLd(siteConfig),
+          buildWebsiteJsonLd(siteConfig),
+        ]}
+      />
       <HeroSection />
       <CapabilityStrip />
       <ServicesSection />

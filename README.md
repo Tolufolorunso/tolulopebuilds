@@ -30,10 +30,11 @@ Supabase Postgres is used for:
 - `enquiries` - submitted through `POST /api/contact` and managed in `/admin/enquiries`
 - `projects` - published portfolio items on `/work` and `/work/[slug]`, managed in `/admin/projects` (images uploaded to Supabase Storage `project-media` bucket)
 - `admin_users` and `audit_events` - owner allowlist and non-sensitive admin audit log
+- `site_settings` - singleton (`id = 1`) studio contact details, social links, and default metadata managed in `/admin/settings`
 
 All 6 `public` tables (`admin_users`, `audit_events`, `enquiries`, `projects`, `services`, `site_settings`) have **Row Level Security (RLS) enabled with zero `anon`/`authenticated` policies**, blocking direct browser access through Supabase's auto-exposed Data API while server-side Drizzle/`pg` connects using the database role.
 
-Public marketing routes (`/`, `/services`, `/services/[slug]`, `/solutions`, `/about`, `/contact`, `/privacy`, `/terms`) render statically from code/config and remain available even if Postgres is temporarily unreachable. Optional project previews inside `<Suspense>` fail closed to `null`. Legacy `services` and `site_settings` tables remain intact without destructive changes.
+Core service definitions remain static in `lib/config/services.ts`. Public studio contact details and default metadata read `site_settings` via Next.js 16 `cacheTag("site-settings")` (revalidated immediately on `/admin/settings` save) with automatic fallback to environment/static defaults so marketing pages remain fast and resilient even if Postgres is temporarily unreachable. Optional project previews inside `<Suspense>` fail closed to `null`. Legacy `services` table remains intact without destructive changes.
 
 ## Environments & Variables
 
@@ -49,9 +50,11 @@ Copy variable names from `.env.example` (never prefix secrets with `NEXT_PUBLIC_
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public (non-secret) | Modern publishable key (`sb_publishable_...`) |
 | `SUPABASE_SECRET_KEY` | Server-only | Secret key (`sb_secret_...`) strictly for server-side Storage uploads and privileged owner tasks |
 | `NEXT_PUBLIC_SITE_URL` | Public (non-secret) | Production origin (e.g. `https://yourdomain.com`). Enables canonical URLs, `sitemap.xml`, HSTS, strict CSRF origin matching, and password-reset redirects |
-| `ADMIN_CONTACT_EMAIL` | Server-read | Optional public studio contact email shown on footer/contact when set |
-| `WHATSAPP_NUMBER` | Server-read | Optional international phone number (`wa.me/...`) omitted when unset |
-| `SOCIAL_LINKEDIN_URL`, `SOCIAL_X_URL`, `SOCIAL_GITHUB_URL`, `SOCIAL_INSTAGRAM_URL` | Server-read | Optional `https://` social URLs; omitted when unset |
+| `ADMIN_CONTACT_EMAIL` | Server-read | Optional fallback public studio contact email and owner alert recipient when unset in `/admin/settings` |
+| `WHATSAPP_NUMBER` | Server-read | Optional fallback international phone number (`wa.me/...`) when unset in `/admin/settings` |
+| `SOCIAL_LINKEDIN_URL`, `SOCIAL_X_URL`, `SOCIAL_GITHUB_URL`, `SOCIAL_INSTAGRAM_URL` | Server-read | Optional fallback `https://` social URLs when unset in `/admin/settings` |
+| `RESEND_API_KEY` | Server-only | Optional Resend API key for non-blocking enquiry alerts and approved outreach emails (never prefix with `NEXT_PUBLIC_`) |
+| `RESEND_FROM_EMAIL` | Server-only | Optional verified sender address for Resend (e.g. `Tolulopebuilds <notifications@yourdomain.com>`) |
 
 Note on `pg` SSL mode: connection strings with `?sslmode=require` trigger a `pg-connection-string` deprecation warning noting future `libpq` semantics. Explicitly using `?sslmode=verify-full` avoids unexpected downgrades in future `pg` majors.
 

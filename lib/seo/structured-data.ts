@@ -1,6 +1,9 @@
 import type { FaqItem } from "@/components/ui";
 import type { StaticServiceRecord } from "@/lib/config/services";
-import { getPublicSiteConfig } from "@/lib/config/site";
+import {
+  getPublicSiteConfig,
+  type PublicSiteConfig,
+} from "@/lib/config/site";
 import { getSiteBaseUrl } from "./metadata";
 
 export interface BreadcrumbSchemaItem {
@@ -14,8 +17,9 @@ function resolveUrl(path: string): string {
   return baseUrl ? `${baseUrl}${normalized}` : normalized;
 }
 
-export function buildOrganizationJsonLd(): Record<string, unknown> {
-  const config = getPublicSiteConfig();
+export function buildOrganizationJsonLd(
+  config: PublicSiteConfig = getPublicSiteConfig()
+): Record<string, unknown> {
   const baseUrl = getSiteBaseUrl();
 
   return {
@@ -39,8 +43,9 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
   };
 }
 
-export function buildWebsiteJsonLd(): Record<string, unknown> {
-  const config = getPublicSiteConfig();
+export function buildWebsiteJsonLd(
+  config: PublicSiteConfig = getPublicSiteConfig()
+): Record<string, unknown> {
   const baseUrl = getSiteBaseUrl();
 
   return {

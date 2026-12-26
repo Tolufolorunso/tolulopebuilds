@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getPublicSiteConfig } from "@/lib/config/site";
+import { getCachedPublicSiteConfig } from "@/lib/config/site-settings";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 
@@ -7,8 +7,8 @@ export interface PublicShellProps {
   children: ReactNode;
 }
 
-export function PublicShell({ children }: PublicShellProps) {
-  const config = getPublicSiteConfig();
+export async function PublicShell({ children }: PublicShellProps) {
+  const config = await getCachedPublicSiteConfig();
 
   return (
     <>

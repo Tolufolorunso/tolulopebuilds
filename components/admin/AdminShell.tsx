@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   X,
 } from "lucide-react";
 import { useDialogFocusTrap } from "@/components/navigation/useDialogFocusTrap";
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, exact: false },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },
+  { href: "/admin/settings", label: "Settings", icon: Settings, exact: true },
 ] as const;
 
 export function AdminShell({ admin, children }: AdminShellProps) {
