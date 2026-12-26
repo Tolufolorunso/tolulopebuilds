@@ -86,3 +86,19 @@
 **Why it matters:** Changing `currentSetup` clears `fieldErrors.currentSetup` without clearing `errorMessage` (unlike `bottleneck`). Client-side validation failure sets `fieldErrors` without moving focus to the first invalid field (unlike `ContactForm.tsx`). `.sectorChip` sets `min-height: 40px` instead of `var(--touch-target-min)` (`44px`).
 **Suggested fix:** Clear `errorMessage` inside `currentSetup`'s `onChange`, focus the first invalid field when client validation fails, and update `.sectorChip` to `min-height: var(--touch-target-min)`.
 **Resolution:**
+
+### F-25 [P3] open - Minor edge cases in `ProspectDetailDrawer`, `safe-fetch`, `prospecting.ts`, and `README.md`
+
+**File:** components/admin/ProspectDetailDrawer.tsx:174-184,215-226,303-325; lib/security/safe-fetch.ts:188,210; lib/ai/prospecting.ts:279; README.md:59
+**Found:** 2026-12-26 by /audit independent current (scope: current; lens: quality, security)
+**Why it matters:** (1) `handleDiagnose()` and `handleDraft()` pre-PATCH edited `websiteUrl`/`opportunitySummary` without calling `onUpdated()` with the patched prospect, so if the follow-up `POST /diagnose` or `POST /draft` fails, parent UI state is stale relative to Postgres. (2) `handleConvert()` does not persist an unsaved `email` edit before calling `POST .../convert`, so typing an email and clicking `Convert to Enquiry` immediately returns `400`. (3) `safe-fetch.ts:213` checks `!contentType.includes("html")` case-sensitively (`Text/HTML` skipped), and `timeout: FETCH_TIMEOUT_MS` on `http.request` is an inactivity timeout rather than a wall-clock deadline. (4) `lib/ai/prospecting.ts:285` still requests `"mapsUrl": string|null` in the prompt even though `item.mapsUrl` is discarded. (5) `README.md:59` lists `GEMINI_API_KEY` only for the public AI Solution Finder and omits `/admin/prospects`.
+**Suggested fix:** Call `onUpdated(patchData.prospect)` after the pre-save PATCH succeeds (and save or warn on unsaved `email` before convert), lowercase `content-type` and add an absolute `setTimeout` abort in `pinnedRequest()`, drop `"mapsUrl"` from the discovery prompt JSON template, and mention `/admin/prospects` in `README.md:59`.
+**Resolution:** Partially fixed in `318630c557f5e3719ac9594742522e66ef4827d2`: (2) `handleConvert()` now pre-PATCHes unsaved `email` and `opportunitySummary` and calls `onUpdated(patchData.prospect)` (`ProspectDetailDrawer.tsx:303-325`), (3a) `safe-fetch.ts:210` now checks `!contentType.toLowerCase().includes("html")`, and (5) `README.md:59` now mentions `/admin/prospects`. Kept `open` as P3 because (1) `handleDiagnose()`/`handleDraft()` still omit `onUpdated(patchData.prospect)` after pre-PATCH, (3b) `pinnedRequest()` still relies on `http.request` inactivity `timeout` rather than a wall-clock abort, and (4) `lib/ai/prospecting.ts:279` still requests `"mapsUrl"` in the prompt JSON template.
+
+### F-26 [P3] open - Dead `DuplicateProspectError` catch blocks in `GET` and `DELETE` handlers of `/api/admin/prospects/[id]`
+
+**File:** app/api/admin/prospects/[id]/route.ts:55-60,201-206
+**Found:** 2026-12-26 by /audit independent current (scope: current; lens: quality)
+**Why it matters:** Commit `318630c557f5e3719ac9594742522e66ef4827d2` added `if (error instanceof DuplicateProspectError)` returning `409` to `GET`, `PATCH`, and `DELETE`. Only `updateAdminProspect()` (`PATCH`) can throw `DuplicateProspectError`; `getAdminProspectById()` (`GET`) and `deleteAdminProspect()` (`DELETE`) cannot trigger a unique-constraint conflict, leaving dead error-handling branches.
+**Suggested fix:** Remove the unreachable `DuplicateProspectError` catch blocks from `GET` and `DELETE` in `app/api/admin/prospects/[id]/route.ts`, keeping it in `PATCH`.
+**Resolution:**

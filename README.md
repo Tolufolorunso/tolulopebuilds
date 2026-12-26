@@ -31,8 +31,9 @@ Supabase Postgres is used for:
 - `projects` - published portfolio items on `/work` and `/work/[slug]`, managed in `/admin/projects` (images uploaded to Supabase Storage `project-media` bucket)
 - `admin_users` and `audit_events` - owner allowlist and non-sensitive admin audit log
 - `site_settings` - singleton (`id = 1`) studio contact details, social links, and default metadata managed in `/admin/settings`
+- `prospects` - owner-selected business discovery pipeline, SSRF-safe website signals, outreach drafts, and enquiry conversions managed in `/admin/prospects`
 
-All 6 `public` tables (`admin_users`, `audit_events`, `enquiries`, `projects`, `services`, `site_settings`) have **Row Level Security (RLS) enabled with zero `anon`/`authenticated` policies**, blocking direct browser access through Supabase's auto-exposed Data API while server-side Drizzle/`pg` connects using the database role.
+All 7 `public` tables (`admin_users`, `audit_events`, `enquiries`, `projects`, `prospects`, `services`, `site_settings`) have **Row Level Security (RLS) enabled with zero `anon`/`authenticated` policies**, blocking direct browser access through Supabase's auto-exposed Data API while server-side Drizzle/`pg` connects using the database role.
 
 Core service definitions remain static in `lib/config/services.ts`. Public studio contact details and default metadata read `site_settings` via Next.js 16 `cacheTag("site-settings")` (revalidated immediately on `/admin/settings` save) with automatic fallback to environment/static defaults so marketing pages remain fast and resilient even if Postgres is temporarily unreachable. Optional project previews inside `<Suspense>` fail closed to `null`. Legacy `services` table remains intact without destructive changes.
 
@@ -55,7 +56,7 @@ Copy variable names from `.env.example` (never prefix secrets with `NEXT_PUBLIC_
 | `SOCIAL_LINKEDIN_URL`, `SOCIAL_X_URL`, `SOCIAL_GITHUB_URL`, `SOCIAL_INSTAGRAM_URL` | Server-read | Optional fallback `https://` social URLs when unset in `/admin/settings` |
 | `RESEND_API_KEY` | Server-only | Optional Resend API key for non-blocking enquiry alerts and approved outreach emails (never prefix with `NEXT_PUBLIC_`) |
 | `RESEND_FROM_EMAIL` | Server-only | Optional verified sender address for Resend (e.g. `Tolulopebuilds <notifications@yourdomain.com>`) |
-| `GEMINI_API_KEY` | Server-only | Gemini API key for the public AI Solution Finder (`gemini-helium`, `store: false`, never prefix with `NEXT_PUBLIC_`) |
+| `GEMINI_API_KEY` | Server-only | Gemini API key for the public AI Solution Finder and `/admin/prospects` (`gemini-helium`, `store: false`, never prefix with `NEXT_PUBLIC_`) |
 
 Note on `pg` SSL mode: connection strings with `?sslmode=require` trigger a `pg-connection-string` deprecation warning noting future `libpq` semantics. Explicitly using `?sslmode=verify-full` avoids unexpected downgrades in future `pg` majors.
 

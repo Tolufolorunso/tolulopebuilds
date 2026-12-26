@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { isNotNull, sql } from "drizzle-orm";
 import {
   boolean,
   check,
@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -27,6 +28,31 @@ export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
 export const PROJECT_TYPES = ["client", "concept", "internal"] as const;
 
 export type ProjectType = (typeof PROJECT_TYPES)[number];
+
+import {
+  PROSPECT_STATUSES,
+  type ProspectStatus,
+} from "@/lib/config/prospects";
+
+export { PROSPECT_STATUSES, type ProspectStatus };
+
+export interface WebsiteSignals {
+  reachable: boolean;
+  checkedAt: string;
+  finalUrl: string | null;
+  statusCode: number | null;
+  usesHttps: boolean;
+  hasViewportMeta: boolean;
+  hasTitle: boolean;
+  title: string | null;
+  hasMetaDescription: boolean;
+  hasContactForm: boolean;
+  hasWhatsappLink: boolean;
+  hasMailtoLink: boolean;
+  hasJsonLd: boolean;
+  loadTimeMs: number | null;
+  errorReason?: string | null;
+}
 
 export const enquiries = pgTable(
   "enquiries",
@@ -179,4 +205,66 @@ export const auditEvents = pgTable(
       .defaultNow(),
   },
   (table) => [index("audit_events_created_at_idx").on(table.createdAt)]
+);
+
+export const prospects = pgTable(
+  "prospects",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessName: text("business_name").notNull(),
+    category: text("category").notNull(),
+    locationQuery: text("location_query").notNull(),
+    address: text("address"),
+    mapsUrl: text("maps_url"),
+    websiteUrl: text("website_url"),
+    normalizedDomain: text("normalized_domain"),
+    phone: text("phone"),
+    email: text("email"),
+    hasWebsite: boolean("has_website").notNull().default(false),
+    websiteSignals: jsonb("website_signals")
+      .$type<WebsiteSignals>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    opportunitySummary: text("opportunity_summary"),
+    recommendedService: text("recommended_service"),
+    fitScore: integer("fit_score").notNull().default(0),
+    status: text("status").notNull().default("discovered"),
+    whatsappDraft: text("whatsapp_draft"),
+    emailSubjectDraft: text("email_subject_draft"),
+    emailBodyDraft: text("email_body_draft"),
+    adminNotes: text("admin_notes"),
+    lastContactedAt: timestamp("last_contacted_at", { withTimezone: true }),
+    lastContactChannel: text("last_contact_channel"),
+    convertedEnquiryId: uuid("converted_enquiry_id").references(
+      () => enquiries.id,
+      { onDelete: "set null" }
+    ),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("prospects_category_idx").on(table.category),
+    index("prospects_status_idx").on(table.status),
+    index("prospects_maps_url_idx").on(table.mapsUrl),
+    index("prospects_normalized_domain_idx").on(table.normalizedDomain),
+    uniqueIndex("prospects_maps_url_unique_idx")
+      .on(table.mapsUrl)
+      .where(isNotNull(table.mapsUrl)),
+    uniqueIndex("prospects_normalized_domain_unique_idx")
+      .on(table.normalizedDomain)
+      .where(isNotNull(table.normalizedDomain)),
+    index("prospects_created_at_idx").on(table.createdAt),
+    check(
+      "prospects_status_check",
+      sql`${table.status} in ('discovered', 'draft_ready', 'contacted', 'replied', 'converted', 'skipped')`
+    ),
+    check(
+      "prospects_fit_score_check",
+      sql`${table.fitScore} >= 0 and ${table.fitScore} <= 100`
+    ),
+  ]
 );

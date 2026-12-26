@@ -15,6 +15,20 @@
       "when": 1798310000000,
       "tag": "0001_enable_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798319158910,
+      "tag": "0002_ambiguous_silver_fox",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798320439663,
+      "tag": "0003_parallel_fenris",
+      "breakpoints": true
     }
   ]
 }

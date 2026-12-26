@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  Compass,
   ExternalLink,
   FolderKanban,
   Inbox,
@@ -30,6 +31,7 @@ export interface AdminShellProps {
 const NAV_ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, exact: false },
+  { href: "/admin/prospects", label: "Prospects", icon: Compass, exact: false },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },
   { href: "/admin/settings", label: "Settings", icon: Settings, exact: true },
 ] as const;
