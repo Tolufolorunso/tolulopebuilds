@@ -4,6 +4,7 @@ import { PublicShell } from "@/components/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   AiOperationsSection,
+  AiSolutionFinder,
   CapabilityStrip,
   CtaBannerSection,
   HeroSection,
@@ -35,6 +36,7 @@ export default async function Home() {
       <CapabilityStrip />
       <ServicesSection />
       <AiOperationsSection />
+      <AiSolutionFinder tone="paper" />
       <WhoWeHelpSection />
       <Suspense fallback={null}>
         <SelectedWorkSection />

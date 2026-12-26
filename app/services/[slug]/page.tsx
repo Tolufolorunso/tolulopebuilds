@@ -12,6 +12,7 @@ import {
 } from "@/components/motion";
 import { PublicShell } from "@/components/navigation";
 import {
+  AiSolutionFinder,
   CtaBannerSection,
   ProcessTimelineSection,
 } from "@/components/sections";
@@ -219,6 +220,10 @@ export default async function ServiceDetailPage({
           </EditorialReveal>
         </div>
       </Section>
+
+      {service.slug === "ai-solutions" ? (
+        <AiSolutionFinder tone="surface" bordered />
+      ) : null}
 
       <ProcessTimelineSection />
 

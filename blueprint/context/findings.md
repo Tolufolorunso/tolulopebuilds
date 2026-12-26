@@ -38,3 +38,51 @@
 **Why it matters:** When `hasPersistedRow` is `false` and environment fallbacks are configured, the banner tells the owner `"Leave optional fields blank to keep omitting them, or save once to store values in the database."` before immediately noting which environment fallbacks are configured. In `lib/config/site-settings.ts`, blank DB columns fall back to those environment values rather than omitting them.
 **Suggested fix:** Adjust the banner copy when `envConfiguredList.length > 0` so it states clearly that blank optional fields continue using the configured environment fallbacks.
 **Resolution:**
+
+### F-08 [P2] open - Client bundle ships zod across 9 public routes via AiSolutionFinder validation import
+
+**File:** components/sections/AiSolutionFinder.tsx:16-21
+**Found:** 2026-12-26 by /audit independent current (scope: current; lens: performance)
+**Why it matters:** `AiSolutionFinder.tsx` is a `"use client"` component that imports runtime constants `AI_FINDER_SECTORS` and `MAX_HANDOFF_DESCRIPTION_CHARS` from `lib/validation/ai-solution-finder.ts`, which imports `zod` at top level. No other component under `components/` imports from `lib/validation/`. Because `components/sections/index.ts` re-exports `AiSolutionFinder`, `.next/static/chunks/1jr1rnbfimty0.js` (121,723 bytes) bundles both Zod internals (`too_small`) and `School / Education` into 9 prerendered public HTML routes (`index.html`, `about.html`, `solutions.html`, `work.html`, `work/[slug].html`, and all 4 `/services/*` pages).
+**Suggested fix:** Move `AI_FINDER_SECTORS`, `AiFinderSector`, and `MAX_HANDOFF_DESCRIPTION_CHARS` into a zero-dependency `lib/config/ai-solution-finder.ts` module (matching `lib/config/contact.ts`). Import them from there in `AiSolutionFinder.tsx`, `lib/validation/ai-solution-finder.ts`, and `components/forms/ContactForm.tsx` (removing the duplicate `MAX_INITIAL_DESCRIPTION_CHARS = 1500` constant).
+**Resolution:**
+
+### F-09 [P2] open - Timeout wrapper does not abort underlying Gemini interactions.create HTTP call
+
+**File:** lib/ai/solution-finder.ts:49-68,90-104
+**Found:** 2026-12-26 by /audit independent current (scope: current; lens: performance)
+**Why it matters:** `withTimeout()` rejects after 15,000 ms so the route returns `504`, but it never passes `{ timeout_ms: GEMINI_TIMEOUT_MS }` or an `AbortSignal` to `client.interactions.create()`. In `@google/genai@3.12.0`, `RequestOptions` supports `timeout_ms` (`node_modules/@google/genai/dist/node/node.d.ts:9355,17220`), and `automatic_continuation` defaults to `true` (`node.d.ts:1635`). A hung or slow call keeps running network hops and consuming API quota after the HTTP response has already timed out.
+**Suggested fix:** Pass `{ timeout_ms: GEMINI_TIMEOUT_MS }` (and disable unnecessary continuation hops if appropriate) as the second argument to `client.interactions.create()`, and handle `RequestTimeoutError` and `ContinuationInterruptedError` alongside `TimeoutError` and `AbortError` in the `catch` block.
+**Resolution:**
+
+### F-10 [P2] open - Blueprint 3-column step grid is cramped at tablet and 1024px desktop widths
+
+**File:** components/sections/AiSolutionFinder.module.css:253-282
+**Found:** 2026-12-26 by /audit independent current (scope: current; lens: quality)
+**Why it matters:** `.stepsGrid` switches to `repeat(3, minmax(0, 1fr))` at `min-width: 640px`. Inside `.layout` at `1024px` (`1.55fr` / `0.75fr`), `.formCard` is roughly 636px wide (~588px inner after `var(--space-6)` padding), leaving about 185px per step card (~153px text column after `var(--space-4)` padding) for up to 260-character `action` and 220-character `whyItHelps` text. At `640px` the cards are similarly narrow (~176px outer width).
+**Suggested fix:** Keep `.stepsGrid` single-column inside the side-by-side `.formCard`, or expand the success blueprint card across the full `.layout` width before applying a 3-column grid.
+**Resolution:**
+
+### F-11 [P3] open - ContactForm retains AI pre-fill notice after successful submission reset
+
+**File:** components/forms/ContactForm.tsx:119,179,256-261
+**Found:** 2026-12-26 by /audit independent current (scope: current; lens: quality)
+**Why it matters:** After a successful `/contact` submission, line 179 resets the form with `buildInitialValues(initialService)` (clearing `projectDescription`), while `prefilledDescription` is still derived from the `initialDescription` prop. Clicking "Send Another Enquiry" displays a blank textarea beneath the notice `"Pre-filled from your AI Solution Finder blueprint. Review and edit any details before submitting."`.
+**Suggested fix:** Store notice visibility in React state initialized to `Boolean(prefilledDescription)` and clear it when resetting after submission.
+**Resolution:**
+
+### F-12 [P3] open - Public 503 error response exposes internal failure reason code
+
+**File:** app/api/ai/solution-finder/route.ts:113-120
+**Found:** 2026-12-26 by /audit independent current (scope: current; lens: security)
+**Why it matters:** The `503` response includes `code: outcome.reason` (`"not_configured"`, `"provider_error"`, `"invalid_output"`, or `"server_only"`), even though `AiSolutionFinder.tsx` never reads `payload.code`. No secrets are leaked, but exposing `"not_configured"` lets unauthenticated callers distinguish an unset `GEMINI_API_KEY` from upstream provider failures.
+**Suggested fix:** Omit `code` from the public `503` JSON payload and keep internal failure reasons in redacted server logs only.
+**Resolution:**
+
+### F-13 [P3] open - Minor form-error UX and touch-target gaps in AiSolutionFinder
+
+**File:** components/sections/AiSolutionFinder.tsx:58-76,247-263,295-312; components/sections/AiSolutionFinder.module.css:44
+**Found:** 2026-12-26 by /audit independent current (scope: current; lens: quality)
+**Why it matters:** Changing `currentSetup` clears `fieldErrors.currentSetup` without clearing `errorMessage` (unlike `bottleneck`). Client-side validation failure sets `fieldErrors` without moving focus to the first invalid field (unlike `ContactForm.tsx`). `.sectorChip` sets `min-height: 40px` instead of `var(--touch-target-min)` (`44px`).
+**Suggested fix:** Clear `errorMessage` inside `currentSetup`'s `onChange`, focus the first invalid field when client validation fails, and update `.sectorChip` to `min-height: var(--touch-target-min)`.
+**Resolution:**

@@ -17,6 +17,7 @@ import styles from "./ContactForm.module.css";
 
 export interface ContactFormProps {
   initialService?: string;
+  initialDescription?: string;
 }
 
 interface ContactFormValues {
@@ -45,14 +46,24 @@ const REFERRAL_SELECT_OPTIONS: SelectOption[] = CONTACT_REFERRAL_OPTIONS.map(
   (item) => ({ value: item, label: item })
 );
 
-function buildInitialValues(initialService?: string): ContactFormValues {
+const MAX_INITIAL_DESCRIPTION_CHARS = 1500;
+
+function sanitizeInitialDescription(value?: string): string {
+  if (!value) return "";
+  return value.trim().slice(0, MAX_INITIAL_DESCRIPTION_CHARS);
+}
+
+function buildInitialValues(
+  initialService?: string,
+  initialDescription?: string
+): ContactFormValues {
   return {
     fullName: "",
     email: "",
     company: "",
     country: "",
     service: resolveValidServiceOption(initialService),
-    projectDescription: "",
+    projectDescription: sanitizeInitialDescription(initialDescription),
     timeline: "",
     referralSource: "",
     website: "",
@@ -101,9 +112,13 @@ function validateClient(values: ContactFormValues): FieldErrors {
   return errors;
 }
 
-export function ContactForm({ initialService }: ContactFormProps) {
+export function ContactForm({
+  initialService,
+  initialDescription,
+}: ContactFormProps) {
+  const prefilledDescription = sanitizeInitialDescription(initialDescription);
   const [values, setValues] = useState<ContactFormValues>(() =>
-    buildInitialValues(initialService)
+    buildInitialValues(initialService, prefilledDescription)
   );
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -237,6 +252,13 @@ export function ContactForm({ initialService }: ContactFormProps) {
           onChange={(e) => updateField("website", e.target.value)}
         />
       </div>
+
+      {prefilledDescription ? (
+        <div className={styles.prefillNotice} role="status">
+          Pre-filled from your AI Solution Finder blueprint. Review and edit any
+          details before submitting.
+        </div>
+      ) : null}
 
       <div className={styles.row}>
         <FormField

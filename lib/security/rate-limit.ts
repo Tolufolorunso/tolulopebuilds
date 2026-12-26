@@ -120,6 +120,7 @@ const globalForRateLimit = globalThis as typeof globalThis & {
   __tolulopebuildsContactRateLimiter?: SlidingWindowRateLimiter;
   __tolulopebuildsLoginRateLimiter?: SlidingWindowRateLimiter;
   __tolulopebuildsPasswordResetRateLimiter?: SlidingWindowRateLimiter;
+  __tolulopebuildsAiFinderRateLimiter?: SlidingWindowRateLimiter;
 };
 
 export function getContactRateLimiter(): SlidingWindowRateLimiter {
@@ -156,4 +157,16 @@ export function getPasswordResetRateLimiter(): SlidingWindowRateLimiter {
       });
   }
   return globalForRateLimit.__tolulopebuildsPasswordResetRateLimiter;
+}
+
+export function getAiFinderRateLimiter(): SlidingWindowRateLimiter {
+  if (!globalForRateLimit.__tolulopebuildsAiFinderRateLimiter) {
+    globalForRateLimit.__tolulopebuildsAiFinderRateLimiter =
+      new SlidingWindowRateLimiter({
+        limit: 6,
+        windowMs: 15 * 60 * 1000,
+        maxEntries: 2000,
+      });
+  }
+  return globalForRateLimit.__tolulopebuildsAiFinderRateLimiter;
 }

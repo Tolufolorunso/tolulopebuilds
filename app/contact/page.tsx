@@ -25,7 +25,10 @@ export const metadata = buildPageMetadata({
 });
 
 interface ContactPageProps {
-  searchParams: Promise<{ service?: string | string[] }>;
+  searchParams: Promise<{
+    service?: string | string[];
+    description?: string | string[];
+  }>;
 }
 
 const NEXT_STEPS = [
@@ -37,14 +40,25 @@ const NEXT_STEPS = [
 async function ContactFormWithSearchParams({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string | string[] }>;
+  searchParams: Promise<{
+    service?: string | string[];
+    description?: string | string[];
+  }>;
 }) {
   const resolvedParams = await searchParams;
   const rawService = Array.isArray(resolvedParams.service)
     ? resolvedParams.service[0]
     : resolvedParams.service;
+  const rawDescription = Array.isArray(resolvedParams.description)
+    ? resolvedParams.description[0]
+    : resolvedParams.description;
 
-  return <ContactForm initialService={rawService} />;
+  return (
+    <ContactForm
+      initialService={rawService}
+      initialDescription={rawDescription}
+    />
+  );
 }
 
 export default async function ContactPage({ searchParams }: ContactPageProps) {

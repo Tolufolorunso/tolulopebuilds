@@ -55,6 +55,7 @@ Copy variable names from `.env.example` (never prefix secrets with `NEXT_PUBLIC_
 | `SOCIAL_LINKEDIN_URL`, `SOCIAL_X_URL`, `SOCIAL_GITHUB_URL`, `SOCIAL_INSTAGRAM_URL` | Server-read | Optional fallback `https://` social URLs when unset in `/admin/settings` |
 | `RESEND_API_KEY` | Server-only | Optional Resend API key for non-blocking enquiry alerts and approved outreach emails (never prefix with `NEXT_PUBLIC_`) |
 | `RESEND_FROM_EMAIL` | Server-only | Optional verified sender address for Resend (e.g. `Tolulopebuilds <notifications@yourdomain.com>`) |
+| `GEMINI_API_KEY` | Server-only | Gemini API key for the public AI Solution Finder (`gemini-helium`, `store: false`, never prefix with `NEXT_PUBLIC_`) |
 
 Note on `pg` SSL mode: connection strings with `?sslmode=require` trigger a `pg-connection-string` deprecation warning noting future `libpq` semantics. Explicitly using `?sslmode=verify-full` avoids unexpected downgrades in future `pg` majors.
 
