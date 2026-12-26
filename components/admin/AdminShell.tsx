@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ExternalLink,
@@ -13,6 +13,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import { useDialogFocusTrap } from "@/components/navigation/useDialogFocusTrap";
 import { BrandLogo } from "@/components/ui";
 import styles from "./AdminShell.module.css";
 
@@ -38,35 +39,15 @@ export function AdminShell({ admin, children }: AdminShellProps) {
   const [signingOut, setSigningOut] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const wasDrawerOpenRef = useRef(false);
+  const drawerRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!drawerOpen) {
-      if (wasDrawerOpenRef.current) {
-        wasDrawerOpenRef.current = false;
-        menuButtonRef.current?.focus();
-      }
-      return;
-    }
-
-    wasDrawerOpenRef.current = true;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setDrawerOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    const frame = requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
-    });
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKeyDown);
-      cancelAnimationFrame(frame);
-    };
-  }, [drawerOpen]);
+  useDialogFocusTrap({
+    open: drawerOpen,
+    containerRef: drawerRef,
+    initialFocusRef: closeButtonRef,
+    triggerRef: menuButtonRef,
+    onClose: () => setDrawerOpen(false),
+  });
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -176,6 +157,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
               aria-hidden="true"
             />
             <motion.aside
+              ref={drawerRef}
               role="dialog"
               aria-modal="true"
               aria-label="Admin mobile navigation"

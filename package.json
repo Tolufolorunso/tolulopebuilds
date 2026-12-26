@@ -18,6 +18,8 @@
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^9.6.0",
     "@mui/material-nextjs": "^9.6.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
@@ -37,5 +39,5 @@
     "eslint-config-next": "16.5.3",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@12.8.1"
+  "packageManager": "pnpm@12.31.0"
 }

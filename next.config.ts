@@ -25,11 +25,32 @@ const baseSecurityHeaders = [
   },
 ];
 
+function getSupabaseStorageRemotePattern() {
+  const rawUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
+    process.env.SUPABASE_URL?.trim();
+  if (!rawUrl) return null;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return null;
+    return {
+      protocol: "https" as const,
+      hostname: parsed.hostname,
+      pathname: "/storage/v1/object/public/project-media/**",
+    };
+  } catch {
+    return null;
+  }
+}
+
+const supabasePattern = getSupabaseStorageRemotePattern();
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    ...(supabasePattern ? { remotePatterns: [supabasePattern] } : {}),
   },
   async headers() {
     const globalHeaders = isHttpsProductionOrigin()

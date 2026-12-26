@@ -7,26 +7,18 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-### F-01 [P2] open - Unhandled promise rejection in ProjectFormModal audit-history fetch
+### F-04 [P3] open - ProjectFormModal allows closing and editing fields mid-upload
 
-**File:** components/admin/ProjectFormModal.tsx:176-195
-**Found:** 2026-12-25 by /audit (scope: current; lens: quality)
-**Why it matters:** `loadDetail()` uses `try ... finally` without a `catch` block and is invoked with `void loadDetail()`. Closing the edit modal while the `/api/admin/projects/[id]` fetch is still in flight triggers `controller.abort()`, rejecting `fetch()` with `AbortError` as an unhandled promise rejection. A transient network error also surfaces as an unhandled rejection rather than a handled fallback.
-**Suggested fix:** Add a `catch` block in `loadDetail()` that returns silently when `controller.signal.aborted` is true and handles non-aborted failures gracefully (matching `ProjectsWorkspace.tsx`), optionally surfacing a brief fallback message when audit history cannot be loaded.
+**File:** components/admin/ProjectFormModal.tsx:242,344,362
+**Found:** 2026-12-26 by /audit (scope: current; lens: quality)
+**Why it matters:** While `uploadingCover` or `uploadingGallery` is `true`, `isBusy` disables `Cancel`, `Save changes`, display order, and cover/gallery controls, but the `Escape` handler, backdrop click, close (`X`) button, and remaining text/select/switch inputs check `submitting` instead of `isBusy`. A user can dismiss the modal while an upload is still in flight, potentially leaving an unreferenced object in `project-media`.
+**Suggested fix:** Replace `submitting` with `isBusy` on the `Escape` handler, backdrop click, close button, and remaining form inputs in `ProjectFormModal.tsx` (or abort in-flight uploads on close).
 **Resolution:**
 
-### F-02 [P2] open - Mobile navigation drawers lack Tab focus trapping
+### F-05 [P3] open - Upload route buffers multipart body before enforcing 5 MB limit when Content-Length is missing or understated
 
-**File:** components/admin/AdminShell.tsx:179-203
-**Found:** 2026-12-26 by /audit (scope: current; lens: quality)
-**Why it matters:** The mobile admin drawer renders with `role="dialog"` and `aria-modal="true"`, moves initial focus to the close button, handles `Escape`, and restores focus to the menu button on close, but does not trap `Tab` or `Shift+Tab` inside the drawer. Keyboard users can tab into obscured page content behind the backdrop while body scroll is locked. (`components/navigation/MobileNav.tsx:118-167` has the same missing focus trap and also lacks focus return to its trigger button.)
-**Suggested fix:** Extract a small shared focus-trap handler (or use MUI `Drawer`/`Dialog` focus management) so `Tab`/`Shift+Tab` cycles within focusable controls inside `AdminShell` and `MobileNav` while open, and return focus to the menu trigger when `MobileNav` closes.
-**Resolution:**
-
-### F-03 [P3] open - Duplicate request-body size reader in contact API route
-
-**File:** app/api/contact/route.ts:23-71
-**Found:** 2026-12-26 by /audit (scope: current; lens: quality)
-**Why it matters:** `app/api/contact/route.ts` re-implements `PayloadTooLargeError` and `readUtf8BodyWithLimit` locally, whereas `app/api/auth/*` and `app/api/admin/*` reuse the shared helper in `lib/security/body.ts`. Duplicate streaming body-limit logic risks drifting if limits or error handling change later.
-**Suggested fix:** Delete the local `PayloadTooLargeError` and `readUtf8BodyWithLimit` declarations in `app/api/contact/route.ts` and import them from `@/lib/security/body`. No current requirement would be lost.
+**File:** app/api/admin/projects/upload/route.ts:69-88
+**Found:** 2026-12-26 by /audit (scope: current; lens: security, performance)
+**Why it matters:** The `MAX_ENVELOPE_BYTES` (6 MB) pre-check only executes when a numeric `Content-Length` header is present. On chunked transfers or requests with an understated `Content-Length`, `await request.formData()` buffers the incoming body in memory before `file.size > MAX_FILE_BYTES` rejects it with `413`. Risk is low because the route is gated by `assertSameOrigin` and an authenticated allowlisted admin session.
+**Suggested fix:** Enforce a platform/proxy body limit in production or stream-cap the request bytes before calling `formData()` if stricter server-side enforcement is needed.
 **Resolution:**

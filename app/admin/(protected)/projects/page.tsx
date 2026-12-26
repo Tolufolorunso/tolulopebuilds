@@ -1,6 +1,6 @@
 import { ProjectsWorkspace } from "@/components/admin/ProjectsWorkspace";
 import { StateView } from "@/components/ui";
-import { AuthServiceUnavailableError } from "@/lib/auth/cloudhike";
+import { AuthServiceUnavailableError } from "@/lib/auth/supabase";
 import { requireAdminPageSession } from "@/lib/auth/session";
 
 export default async function AdminProjectsPage() {

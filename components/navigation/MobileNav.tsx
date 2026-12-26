@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useRef, type RefObject } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { AppButton } from "@/components/ui/AppButton";
 import type { NavLink } from "@/lib/config/site";
+import { useDialogFocusTrap } from "./useDialogFocusTrap";
 import styles from "./SiteHeader.module.css";
 
 export interface MobileNavProps {
@@ -15,6 +16,7 @@ export interface MobileNavProps {
   onClose: () => void;
   navLinks: NavLink[];
   primaryCta: NavLink;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
 function MobileLinksStatic({
@@ -74,32 +76,18 @@ export function MobileNav({
   onClose,
   navLinks,
   primaryCta,
+  triggerRef,
 }: MobileNavProps) {
+  const drawerRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    const frame = requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
-    });
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      cancelAnimationFrame(frame);
-    };
-  }, [open, onClose]);
+  useDialogFocusTrap({
+    open,
+    containerRef: drawerRef,
+    initialFocusRef: closeButtonRef,
+    triggerRef,
+    onClose,
+  });
 
   return (
     <AnimatePresence>
@@ -116,6 +104,7 @@ export function MobileNav({
           />
 
           <motion.aside
+            ref={drawerRef}
             id="mobile-navigation-drawer"
             role="dialog"
             aria-modal="true"

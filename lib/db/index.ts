@@ -22,11 +22,11 @@ function createPool(): Pool {
 
   const pool = new Pool({
     connectionString,
-    // Keep pool small per CloudHike recommendations so serverless and dev reloads stay within limits.
+    // Keep pool small for serverless/Netlify functions and dev hot reloads against Supabase Postgres.
     max: 5,
   });
 
-  // Prevent idle disconnects (for example CloudHike Free Postgres sleep) from crashing the process.
+  // Prevent idle disconnects (for example database pauses or pooler resets) from crashing the process.
   pool.on("error", (error) => {
     const code = extractDatabaseErrorCode(error) ?? "UNKNOWN";
     console.error(`[db] idle pool error (code: ${code})`);

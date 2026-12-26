@@ -9,7 +9,7 @@ import styles from "./SelectedWorkSection.module.css";
 
 /**
  * Renders featured published projects on the homepage only when real published
- * rows exist in CloudHike Postgres, avoiding an empty placeholder box on `/`.
+ * rows exist in Postgres, avoiding an empty placeholder box on `/`.
  * Visitors can always inspect `/work` for the full portfolio and honest empty state.
  */
 export async function SelectedWorkSection() {

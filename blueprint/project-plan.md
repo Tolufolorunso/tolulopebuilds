@@ -6,160 +6,167 @@
 
 ## 1. Problem - What problem are we solving?
 
-Tolulopebuilds is a founder-led digital solutions studio ("Building Digital Solutions That Move Businesses Forward") that helps businesses and organisations use technology to improve how they work, serve customers, and grow.
+Tolulopebuilds is a founder-led digital solutions studio ("Building Digital Solutions That Move Businesses Forward") that helps businesses and organisations use practical AI, automation, websites, and custom software to improve how they work, serve customers, and grow.
 
-The website must present Tolulopebuilds as a credible service business, not a personal developer portfolio, a generic AI landing page, or a software product marketplace. It has two connected experiences:
+The platform presents Tolulopebuilds as a credible, AI-forward engineering and digital solutions business, not a personal developer portfolio, a generic dark-mode AI hype page, or a fixed-price template marketplace. It combines two connected experiences:
 
-1. **Public marketing website** - clearly explains what the studio does, who it serves, and what problems it solves, shows real capability honestly with high-craft visuals and smooth motion, loads instantly with top-notch SEO, and converts visitors into qualified project enquiries.
-2. **Private admin dashboard** - lets the owner securely sign in, review incoming enquiries, update lead statuses, maintain private internal notes, and publish/update portfolio projects without editing source code.
+1. **Public marketing & interactive AI discovery website** - clearly explains what the studio builds and who it serves, showcases practical AI and automation prominently alongside websites and custom apps, brings pages to life with scroll choreography and unmistakable sector/service imagery, lets prospective clients test a scoped **Gemini AI Solution Finder** that pre-fills their enquiry, and converts visitors into qualified leads.
+2. **Private owner admin & client-acquisition dashboard** - lets the owner securely sign in, manage incoming enquiries, publish portfolio projects (with direct image uploads), edit public studio contact/social settings without redeploying, and proactively discover local or location-based businesses that need digital upgrades using a **Gemini Lead Finder & Personalized Outreach Studio** (WhatsApp + Email).
 
 ### Business objectives (in priority order)
 
-1. Generate qualified project enquiries (`Start a Project` primary CTA; `Explore Our Work` secondary CTA).
-2. Explain services in plain, outcome-focused language so non-technical buyers understand what they can hire the studio to build.
-3. Build trust through polished design, fast-loading imagery, clear process, grounded capabilities, and honest project entries.
-4. Give the owner a simple, reliable place to manage incoming leads and published projects.
-5. Establish a clean, static-first architecture that keeps public pages blazingly fast and resilient while scaling cleanly to future articles, resources, or portals.
+1. Generate qualified inbound project enquiries (`Start a Project` primary CTA; `Explore Our Work` secondary CTA) and accelerate outbound client acquisition via AI-assisted local business prospecting.
+2. Position **Practical AI & Business Automation** as a signature capability alongside professional websites and custom web/mobile applications, explained in plain business language.
+3. Build immediate trust through high-craft light-first design, living scroll animations, domain-accurate imagery, live scoped AI demonstration, and honest portfolio case studies (including Tolulopebuilds' own internal AI tools).
+4. Give the owner one dependable private workspace to manage inbound enquiries, outbound prospects, published projects, and public studio contact settings.
+5. Maintain a fast, resilient static-first and cached public architecture that stays responsive even during transient database maintenance or free-tier idle wakeups.
 
 ### Brand voice and honesty rules
 
-- Clear, confident, practical, human, and focused on business outcomes rather than tech buzzwords.
-- Use "we" naturally for the studio while remaining transparent that it is founder-led (do not pretend there is a large team).
+- Clear, confident, practical, human, and focused on real operational outcomes rather than empty buzzwords.
+- Use "we" naturally for the studio while remaining transparent that it is founder-led (do not pretend there is a large agency team).
 - Never fabricate clients, testimonials, client logos, reviews, revenue or performance metrics, company history, awards, office addresses, placeholder social links, or fake phone numbers.
-- Avoid generic AI cliches ("revolutionising the future", "cutting-edge solutions", "one-stop solution", "unlock your potential", or repeating "AI-powered" in every heading).
+- Avoid generic AI cliches ("revolutionising the future", "cutting-edge solutions", "one-stop solution", "unlock your potential", robot stock art, or glowing neon dark-mode tropes). Show AI through concrete, grounded business workflows.
 
 ### Compulsory production build rules
 
-1. **Mandatory design reference images:** Every page and interface build must inspect and follow its reference image(s) stored in `blueprint/reference/` (or explicitly approved visual-system extensions recorded in `blueprint/context/decisions.md`).
-2. **Mandatory shared reusable components:** Build shared layout, navigation, section, card, button, badge, form, motion, table/list, and state components once and reuse them across all public and admin pages for strict visual and functional consistency.
+1. **Mandatory design reference alignment:** Every page and interface build follows `blueprint/reference/` (`design-system.png`, `home.png`) and recorded visual-system decisions in `blueprint/context/decisions.md`.
+2. **Mandatory shared reusable components:** Build shared layout, navigation, section, card, button, badge, form, modal/drawer, motion, table/list, and state components once and reuse them across all public and admin pages.
 3. **Production-only content and data (no placeholder texts, no mockup data):**
-   - Never ship placeholder text (no lorem ipsum, no `[TBD]` markers, no stub legal pages). Every public page, including `/about`, `/privacy`, and `/terms`, ships complete production copy.
-   - Never use mockup, dummy, or fake datasets (no fake client case studies or fake enquiries). Published projects come from CloudHike Postgres when present, and public marketing copy/services live in fast static TypeScript config so pages never look empty or stall on unnecessary DB reads.
-4. **Strict database-only-when-necessary rule:** CloudHike Postgres is used **only** for **Enquiries**, **Admin Auth/Audit**, and **Published Projects**. Public marketing pages (`/`, `/services`, `/services/[slug]`, `/solutions`, `/about`, `/contact`, `/privacy`, `/terms`) must not run unnecessary Postgres queries on page render.
-5. **Real brand imagery & zero boilerplate assets:** Remove all default Next.js starter images/favicon; use the Tolulopebuilds brand logo for favicon/app icons; ship high-quality, fast-loading optimized imagery in `public/images/` across the public website.
+   - Never ship placeholder text (no lorem ipsum, no `[TBD]` markers, no stub legal pages).
+   - Never ship fabricated client fixtures, fake enquiries, or fake prospect rows. Portfolio proof before client case studies uses real Tolulopebuilds builds honestly labeled as `Internal project` or `Concept project`.
+4. **Fast cached/static public boundary:**
+   - Core service definitions remain static TypeScript config (`lib/config/services.ts`).
+   - Public studio contact/social settings (`site_settings`) use Next.js 16 cached server reads (`"use cache"` + `cacheTag("site-settings")`) revalidated on `/admin/settings` save, with automatic fallback to environment/static defaults so public pages never fail if Postgres is unreachable.
+   - Dynamic uncached database reads/writes are reserved strictly for Enquiries, Published Projects, Studio Settings mutations, Admin Auth/Audit, and Admin Prospects.
+5. **Domain-accurate imagery & zero boilerplate assets:** Keep all default Next.js starter assets removed, keep the Tolulopebuilds brand `T` logo for favicon/app icons, and ensure every audience and service image in `public/images/` clearly depicts its real-world context (for example, an unmistakable school/classroom environment for Schools & Education rather than a generic office desk).
 
 ## 2. Users - Who is this for?
 
 ### Public visitors (prospective clients)
 
-- **Small and medium-sized businesses** needing a professional website, redesign, or better business processes.
-- **Private schools and education providers** needing websites, portals, or practical digital tools.
-- **NGOs and foundations** needing a credible online presence, programme pages, forms, or internal tools.
-- **Startups, founders, consultants, and international businesses** needing websites, MVPs, mobile apps, or practical AI workflows.
+- **Small and medium-sized businesses** needing a credible website, redesign, lead-capture workflow, or customer enquiry AI assistant.
+- **Private schools and education providers** needing modern school websites, admissions intake workflows, parent FAQ AI assistants, or staff/parent portals.
+- **NGOs and foundations** needing credible programme websites, volunteer/partner intake forms, and reporting automation.
+- **Startups, founders, consultants, and international businesses** needing web/mobile MVPs, internal dashboards, custom APIs, or embedded AI workflows.
 
-### Private admin user (single owner in v1)
+### Private admin user (single owner)
 
-- The founder/owner of Tolulopebuilds managing incoming enquiries and publishing portfolio projects.
-- Not a public customer portal, not multi-tenant, and no public user registration.
+- The founder/owner of Tolulopebuilds managing inbound enquiries, discovering and contacting local/regional business prospects, publishing portfolio projects with uploaded visuals, and maintaining studio contact settings.
+- Single-owner private system: no public sign-up, no customer portal, and no multi-tenant roles in the current roadmap.
 
-## 3. Features - What does the MVP need?
+## 3. Features - Completed v1 Foundation & Milestone 5-6 Roadmap
 
-Features are tracked as **8 build-plan items** (`1` to `4` completed on `main`; `4a` and `5` to `7` remaining):
+### Completed v1 foundation (Features 1 to 7 - shipped on `main`)
 
-### Completed foundations (Features 1 to 4)
+- **Feature 1 - Design System, Reusable Components & Layout Shell (completed):** Removed Tailwind CSS; configured MUI + CSS custom properties (`theme/tokens.css`, `theme/theme.ts`) + `Inter`; built shared layout, form, navigation, and UI primitives.
+- **Feature 2 - Postgres & Drizzle Data Layer (completed):** Configured singleton `pg.Pool` (`max: 5`), Drizzle ORM, 6-table initial migration (`services`, `projects`, `enquiries`, `admin_users`, `site_settings`, `audit_events`), and redacted outage handling.
+- **Feature 3 - Homepage & Visual Review Gate (completed):** Shipped the 10-section light-first homepage (`/`).
+- **Feature 4 - Public Marketing Pages, Contact API & SEO (completed):** Shipped `/services`, `/services/[slug]`, `/solutions`, `/work`, `/work/[slug]`, `/about`, `/privacy`, `/terms`, `/contact` (no money/budget field), branded `404`, validated/rate-limited `POST /api/contact`, `robots.txt`, `sitemap.xml`, and `noindex` admin layout.
+- **Feature 4a - Public Site Visual Upgrade, Motion, Static-First Architecture, Mobile Fixes & SEO (completed):** Fixed mobile drawer and `/contact` ergonomics, made services static-first, added `motion` primitives, brand icons, OG/Twitter cards, and JSON-LD structured data.
+- **Feature 5 - Admin Authentication, Shell & Enquiry Management (completed):** Built `/admin/login`, `/admin/reset-password`, HTTP-only session cookie auth, CSRF/origin checks, `admin_users` allowlist guard, `AdminShell`, `/admin` overview, `/admin/enquiries`, and `/admin/enquiries/[id]` with private notes and `audit_events`.
+- **Feature 6 - Admin Projects Management (completed):** Built `/admin/projects` and `/api/admin/projects*` CRUD, slug/URL validation, `client`/`concept`/`internal` badges, featured/published toggles, and audit logging.
+- **Feature 7 - Production QA, Security Hardening & Launch Runbook (completed locally):** Added HTTP security headers (`CSP`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, conditional `HSTS`, `Cache-Control: no-store`), verified auth/CSRF/outage/bundle boundaries, and documented production operations.
 
-- **Feature 1 - Design System, Reusable Components & Layout Shell (completed):** Removed Tailwind CSS; configured MUI + CSS custom properties (`theme/tokens.css`, `theme/theme.ts`) + `Inter` font; built shared UI, form, layout, and navigation primitives.
-- **Feature 2 - CloudHike Postgres & Drizzle Data Layer (completed):** Provisioned CloudHike project `tolulopebuilds` (Postgres 16) via MCP; configured singleton `pg.Pool` (`max: 5`) and Drizzle singleton with redacted `pool.on("error")` handling; created and applied versioned schema migrations and safe outage classification (`lib/db/errors.ts`).
-- **Feature 3 - Homepage & Visual Review Gate (completed):** Built the 10-section homepage (`/`) matching `blueprint/reference/home.png` with shared components and responsive layouts.
-- **Feature 4 - Public Marketing Pages, Contact API & SEO (completed):** Built `/services`, `/services/[slug]`, `/solutions`, `/work`, `/work/[slug]`, `/about`, `/privacy`, `/terms`, `/contact` (8 fields, no money/budget field per owner decision), branded `not-found`, validated/rate-limited `POST /api/contact` persisting to Postgres `enquiries`, `robots.txt`, `sitemap.xml`, and `noindex` admin layout.
+### Milestone 5 - Supabase Migration, Studio Settings, Living Public Motion & Public AI Prominence (Features 8 to 11)
 
-### Feature 4a - Public Site Visual Upgrade, Motion, Static-First Architecture, Mobile Fixes & SEO (next)
+- **Feature 8 - Supabase Migration (Postgres, SSR Auth & Storage) + Codebase Hardening:**
+  - Upgrade `packageManager` to `pnpm@12.10.0+` (fixing `GHSA-jg5c-8mvg-5wph`) and resolve open audit findings `F-01` (`ProjectFormModal` fetch abort/error catch), `F-02` (shared `Tab`/`Shift+Tab` focus trap and trigger focus return on `MobileNav` and `AdminShell` mobile drawers), and `F-03` (reuse `lib/security/body.ts` in `POST /api/contact`).
+  - Migrate database connectivity from CloudHike to **Supabase Postgres** (keeping Drizzle ORM, `pg` singleton pool `max: 5`, existing 6-table schema/migrations, and explicit column selects).
+  - Replace CloudHike Auth (`lib/auth/cloudhike.ts`) with **Supabase Auth (`@supabase/ssr`)** using server-side routes, HTTP-only `sameSite: "lax"` (`secure` in production) session cookies, password reset flow, CSRF/origin verification, and the existing `admin_users` (`is_active = true`) server allowlist + updated owner bootstrap script.
+  - Configure **Supabase Storage** (`project-media` public-read bucket, server-validated admin uploads restricted to `image/jpeg`, `image/png`, `image/webp`, `image/avif` up to 5 MB with safe generated keys) and add direct cover + gallery image uploads inside `/admin/projects` while retaining URL input support.
 
-Resolves mobile defects, removes unnecessary DB calls on marketing pages, replaces empty-feeling sections with high-quality fast-loading imagery and smooth motion, and upgrades SEO to production excellence:
+- **Feature 9 - Admin Studio Settings (`/admin/settings`) & Optional Resend Email Integration:**
+  - Add `/admin/settings` to `AdminShell` and implement guarded `GET/PATCH /api/admin/settings` updating the singleton `site_settings` row (`studio_name`, `contact_email`, `whatsapp_number`, `social_links` for LinkedIn/X/GitHub/Instagram, `default_meta_title`, `default_meta_description`) with Zod validation, URL/email/E.164 sanitization, CSRF check, and `audit_events` logging (never exposing secrets or env vars in UI).
+  - Read public studio settings via a Next.js 16 cached server helper (`"use cache"` + `cacheTag("site-settings")`) revalidated immediately via `revalidateTag("site-settings")` on save, falling back to `.env` / static defaults if Postgres is unavailable.
+  - Integrate optional **Resend** email delivery (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`) in `lib/email/`: send escaped, non-blocking owner notification emails after `POST /api/contact` saves an enquiry (never rolling back saved enquiries on email error) and expose a reusable server helper for admin-approved outreach emails (gracefully disabled when `RESEND_API_KEY` is unset).
 
-- **Mobile navigation & `/contact` fixes:** Decouple mobile drawer state from `<Suspense>`/`usePathname()` so the hamburger menu opens reliably on every mobile viewport (`360px`+); make `/contact` render instantaneously without DB `<Suspense>` blocking, isolate the off-screen honeypot cleanly, improve mobile card padding and select ergonomics, and stack the mobile submit CTA cleanly.
-- **Static-first zero-DB public marketing:** Move the 4 official services and public studio config (env-backed contact email, WhatsApp, social links) to static TypeScript modules so `/`, `/services`, `/services/[slug]`, `/solutions`, `/about`, `/contact`, `/privacy`, and `/terms` render statically with zero Postgres calls on page load. Keep Postgres strictly for `POST /api/contact` writes (`enquiries`), `/work` & `/work/[slug]` (`projects`), and Admin (`enquiries`, `admin_users`, `audit_events`, `projects`).
-- **High-quality fast-loading imagery & brand favicon:** Ship cohesive, optimized local images under `public/images/` (fast WebP/AVIF via `next/image` with responsive `sizes` and `priority` on hero LCP) across Hero, Who We Help, Why Us, Services, Solutions, About, and Contact; delete all default Next.js images (`public/file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`, default `app/favicon.ico`); use the Tolulopebuilds brand `T` logo for `app/icon.svg`, `app/apple-icon.tsx`, and `app/manifest.ts`.
-- **Richer visual presence (solving the empty feel honestly):** Replace flat SVG boxes with real photography and structured editorial capability previews across all public pages; hide the stark empty `Selected Work` placeholder box on `/` when 0 projects are published (rendering dynamic featured work once published, while keeping honest empty states on `/work`), never inventing clients or fake stats.
-- **Smooth professional motion across all pages:** Add `motion` (`motion/react`) with a shared `components/motion/` layer (`MotionConfig reducedMotion="user"`) delivering choreographed hero entrances, staggered section/card reveals, refined hover interactions, smooth drawer/accordion transitions, animated process timeline progression, and subtle ambient motion across every page.
-- **Top-notch SEO:** Add `metadataBase`, `title.template`, dynamic branded Open Graph (`app/opengraph-image.tsx`) and Twitter `summary_large_image` (`app/twitter-image.tsx`) preview cards, JSON-LD structured data (`Organization`, `ProfessionalService`, `WebSite`, `Service`, `FAQPage`, `BreadcrumbList`), canonical URLs, static SSG rendering on marketing routes, and complete `sitemap.xml` + `robots.txt`.
+- **Feature 10 - Public Navigation (`Home` + `AI Solutions`), Domain-Obvious Imagery & Full-Site Scroll Choreography:**
+  - Update public top navigation to **`Home`, `AI Solutions`, `Services`, `Solutions`, `Our Work`, `About`, `Contact`** + **`Start a Project`** CTA across desktop header, mobile drawer, and footer with accurate active-link states.
+  - Replace generic office photos in `public/images/` with unmistakable, optimized WebP/JPEG domain visuals for all 4 audiences (**Schools & Education** showing an obvious school/classroom/learning environment; **NGOs & Foundations** showing real community/programme fieldwork; **Businesses** showing an active modern SME operation; **Startups & Founders** showing product/app creation) plus **4 dedicated service visuals** displayed on `/services` cards and `/services/[slug]`.
+  - Elevate AI prominence across `/` and `/services/ai-solutions` with a signature **"Practical AI for Everyday Operations"** homepage section demonstrating concrete grounded workflows (*Customer & Admissions Enquiry Assistant*, *Document & Intake Triage*, *Automated Follow-up & Operations Copilot*) in clean light-first editorial UI cards.
+  - Bring cohesive scroll-linked motion (`ScrollProgressBar`, choreographed `PageHero` entrances, directional `EditorialReveal`, `StaggerGroup` grids, subtle `ParallaxLayer` media depth, and `ScrollScaleSection` CTA bands) to `/`, `/services`, `/services/[slug]`, `/solutions`, `/work`, `/work/[slug]`, `/about`, and `/contact` - **explicitly excluding `/privacy` and `/terms`** from scroll animations and strictly respecting `prefers-reduced-motion`.
 
-### Feature 5 - Admin Authentication, Shell & Enquiry Management
+- **Feature 11 - Public Gemini "AI Solution Finder" & 1-Click `/contact` Scope Handoff:**
+  - Integrate `@google/genai` on the server (`GEMINI_API_KEY` strictly server-only) with a guarded, rate-limited `POST /api/ai/solution-finder` route (Zod validation, body size cap, honeypot, sliding-window IP rate limit, structured JSON output from `gemini-2.5-flash` grounded strictly in Tolulopebuilds' 4 services with zero fixed-price promises or off-topic chat, and friendly fallback on quota/network errors).
+  - Build a light-first **`AiSolutionFinder`** interactive component featured on `/` and `/services/ai-solutions`: visitor selects organisation type (`Business`, `School / Education`, `NGO / Foundation`, `Startup / Founder`) and describes their operational bottleneck -> receives a tailored 3-point solution blueprint (recommended primary service, suggested deliverables, workflow impact) and clicks **"Start This Project"** to open `/contact` pre-filled with the matching service and editable project summary.
 
-Delivers secure single-owner access and complete enquiry/lead management:
+### Milestone 6 - Gemini Business Prospecting Studio & Production Cutover (Features 12 to 13)
 
-- **CloudHike Auth deployment & allowlist guard:** Deploy CloudHike Auth via MCP (confirming managed storage vs project Postgres `auth` schema), implement `/admin/login` (email/password only, no public sign-up link, safe errors, password reset request/reset flow with safe redirect validation), `POST /api/auth/login` (rate-limited, `x-api-key`, sets `httpOnly`, `sameSite: "lax"`, `secure` in production cookie; never `localStorage`/`sessionStorage`), `POST /api/auth/logout`, `GET /api/auth/session`, shared CSRF/origin verification for cookie-authenticated mutations, server-side `admin_users` allowlist check (`is_active = true`) on every protected page and API handler, and controlled out-of-band owner bootstrap instructions.
-- **Shared admin shell & `/admin` overview:** Responsive admin layout shell (navigation sidebar/mobile drawer, sign-out button, same light-and-purple design system) and operational overview displaying live Postgres counts (total, new, in-progress, closed/won enquiries, published projects count, recent enquiries, enquiries by service when data exists, and honest empty states with zero fake charts).
-- **Enquiries list (`/admin/enquiries` + `GET /api/admin/enquiries`):** Search (name, email, company, enquiry ID), filter (status, service, date range), sort (newest/oldest), pagination with enforced max page size, responsive table-to-card layout on small screens, and all 8 statuses (`new`, `reviewing`, `contacted`, `proposal_sent`, `in_progress`, `won`, `lost`, `archived`).
-- **Enquiry detail (`/admin/enquiries/[id]` + `GET/PATCH /api/admin/enquiries/[id]`):** Displays read-only visitor submission (never mutates original description without an audit trail), status selector, separate private `admin_notes` editor, copy email button, `mailto:` link, archive action (`archived_at`), `audit_events` logging (zero secrets in metadata), and friendly loading/empty/error/success states.
+- **Feature 12 - Admin Gemini Business Prospecting & Personalized Outreach Studio (`/admin/prospects`):**
+  - Add Drizzle migration for `prospects` storing owner-saved leads: business name, sector/category, search location label, Google Maps place URI & title, website URL, normalized phone, public email, website inspection signals (has website, HTTPS, mobile/contact readiness), Gemini digital-gap diagnosis, recommended Tolulopebuilds service, fit score, status (`discovered`, `draft_ready`, `contacted`, `replied`, `converted`, `skipped`), editable `whatsapp_draft`, `email_subject_draft`, `email_body_draft`, outreach channel/timestamps, private `notes`, optional `converted_enquiry_id` FK -> `enquiries.id`, and deduplication indexes.
+  - Build admin-only `POST /api/admin/prospects/discover` combining `@google/genai` **Google Maps Grounding** (supporting browser geolocation `latitude`/`longitude` for *"Near me"* plus typed city/area + sector queries, returning live Maps-grounded places with required clickable Google Maps source links in full compliance with Google Maps Grounding Terms of Service), an SSRF-safe public website check (blocking private/loopback IPs, enforcing short timeouts, checking reachability/HTTPS/meta/contact cues), and **Google Search Grounding** + Gemini gap analysis.
+  - Build admin-only `GET/POST /api/admin/prospects`, `GET/PATCH/DELETE /api/admin/prospects/[id]`, `POST /api/admin/prospects/[id]/draft` (generates or regenerates honest, personalized founder-led WhatsApp and Email drafts anchored to the prospect's real digital gap), `POST /api/admin/prospects/[id]/send-email` (human-approved 1-click email send via Resend when configured, updating status to `contacted` + logging `audit_events`), and `POST /api/admin/prospects/[id]/convert` (promotes a warm prospect into `enquiries`).
+  - Build `/admin/prospects` (linked in `AdminShell` and summarized on `/admin` overview): "Near me" / location + sector search bar, live Maps results with attribution links and digital-gap badges, saved outreach pipeline (search, status/sector filters, responsive mobile cards), side-by-side WhatsApp & Email draft editor, 1-click **`Open in WhatsApp`** (`https://wa.me/<digits>?text=...`), **`Copy`**, **`mailto:`**, **`Send Email`**, and **`Convert to Enquiry`**. Never perform automated bulk unsolicited WhatsApp or email blasting; every outreach send is explicitly human-reviewed and triggered by the owner.
 
-### Feature 6 - Admin Projects Management
+- **Feature 13 - Internal AI Case Study, End-to-End v2 QA & Netlify Production Cutover:**
+  - Run complete functional, security, secret/bundle (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `RESEND_API_KEY` zero-leak verification), WCAG 2.2 AA accessibility (including drawer focus traps and static `/privacy` & `/terms` check), and `360px` to `1440px` responsive QA across all public and admin routes.
+  - Configure isolated Netlify Production and Deploy Preview variables, Supabase Auth redirect URLs, Supabase Storage bucket policies, and `NEXT_PUBLIC_SITE_URL`; deploy live over HTTPS; publish Tolulopebuilds' own AI Lead Finder / AI Solution Finder on `/work` honestly labeled as an **`Internal project`** with uploaded screenshots; and verify live enquiry capture, Resend alerts, AI Solution Finder, `/admin/settings` revalidation, and `/admin/prospects` end to end.
 
-Delivers owner self-service portfolio publishing without editing source code:
+### Explicit non-goals (excluded unless owner approves later)
 
-- **Projects management (`/admin/projects` + `GET/POST /api/admin/projects`, `GET/PATCH /api/admin/projects/[id]`):** Create/edit projects, validate unique slug, set category and honest `project_type` (`client`/`concept`/`internal`), validate HTTPS/relative URLs for cover and gallery images, manage technologies list, toggle featured and published status, set `display_order`, and record `audit_events`.
-
-### Feature 7 - Production QA, Security Hardening & Launch
-
-Delivers final quality, security, accessibility, responsiveness, and live deployment sign-off:
-
-- End-to-end functional verification across every public and admin route, published project gating, DB outage recovery, and audit logging.
-- Security audit: secret/bundle scan, unauthorised/non-admin/inactive-admin rejection checks on every admin page and API, CSRF/origin rejection tests, confirmation that `admin_notes` and enquiry listings never appear in public responses, and production security headers.
-- Accessibility & responsive QA: WCAG 2.2 AA check and live browser inspection across `360px`, `390px`, `768px`, `1024px`, and `1440px` (including `prefers-reduced-motion`).
-- Production deployment: confirm hosting platform, custom domain, isolated preview vs production env vars, CloudHike Free vs Pro/always-on availability and Auth storage mode, backup/restore verification, migrations applied, owner `admin_users` row bootstrapped, Auth return URLs configured, and live end-to-end enquiry + admin login verification.
-
-### Explicit v1 non-goals (excluded unless owner approves)
-
-- Customer registration, customer portals, or public user profiles.
-- Online payments or subscription billing.
-- Complex CRM pipelines or multi-tenant organisations.
-- Public AI chatbot or live chat widget.
-- Blog/CMS with rich text editor or newsletter platform.
-- Public visitor file uploads (defer until storage, type, size, and access policies are defined).
-- Complex role/permission hierarchies, mobile apps, or automated proposal generation.
+- Open-ended general-purpose public AI chat widget (only the structured, rate-limited 1-step AI Solution Finder is public).
+- Automated bulk spam/blasting bots for WhatsApp or cold email (all outreach in `/admin/prospects` is human-reviewed 1-by-1).
+- Public customer registration, customer portals, or multi-tenant SaaS accounts.
+- Online payments, fixed-price checkout, or money/budget fields on `/contact`.
+- Blog/CMS rich-text editor, newsletter platform, or public visitor file uploads.
 
 ## 4. Data - What are we storing?
 
-Persistent runtime data in **CloudHike Postgres (Postgres 16)** is strictly scoped to dynamic records that genuinely require a database:
+Persistent runtime data lives in **Supabase Postgres (Postgres 16)** accessed exclusively from server code via Drizzle ORM and a shared singleton `pg.Pool` (`max: 5`), plus **Supabase Storage** (`project-media` bucket for portfolio images):
 
-1. **`enquiries`** - `id`, `full_name`, `email` (normalised), `company`, `country`, `service`, `budget_range` (nullable, unused on public form per owner decision), `project_description`, `timeline`, `referral_source`, `status` (CHECK in 8 allowed statuses, default `new`), `admin_notes` (private, never public), `created_at`, `updated_at`, `archived_at`. Indexed on `created_at`, `status`, `service`, `email`.
-2. **`admin_users`** - `id`, `auth_user_id` (unique), `email` (unique), `display_name`, `role` (default `owner`), `is_active` (default `true`), `created_at`, `updated_at`. Never writable from public routes.
-3. **`projects`** - `id`, `title`, `slug` (unique), `summary`, `description`, `category`, `project_type` (CHECK in `client`, `concept`, `internal`), `cover_image_url`, `gallery` (JSONB), `technologies` (JSONB), `is_featured`, `is_published`, `display_order`, `created_at`, `updated_at`. Indexed on `category` and `(is_published, is_featured, display_order)`.
-4. **`audit_events`** - `id`, `admin_user_id` (FK -> `admin_users.id` ON DELETE RESTRICT), `entity_type`, `entity_id`, `action`, `metadata` (non-sensitive JSONB only), `created_at`. Indexed on `created_at`.
+1. **`enquiries`** - `id` (UUID PK), `full_name`, `email` (normalised, indexed), `company`, `country`, `service` (indexed), `budget_range` (nullable, unused on public form), `project_description` (immutable), `timeline`, `referral_source`, `status` (CHECK in 8 statuses, default `new`, indexed), `admin_notes` (private, never public), `created_at` (indexed), `updated_at`, `archived_at`.
+2. **`admin_users`** - `id` (UUID PK), `auth_user_id` (TEXT unique, matching Supabase Auth user UUID), `email` (unique), `display_name`, `role` (default `owner`), `is_active` (default `true`), `created_at`, `updated_at`.
+3. **`projects`** - `id` (UUID PK), `title`, `slug` (unique), `summary`, `description`, `category` (indexed), `project_type` (`client` | `concept` | `internal`), `cover_image_url`, `gallery` (JSONB `string[]`), `technologies` (JSONB `string[]`), `is_featured`, `is_published`, `display_order`, `created_at`, `updated_at`.
+4. **`site_settings`** - singleton row (`id = 1`), `studio_name`, `contact_email`, `whatsapp_number`, `social_links` (JSONB), `default_meta_title`, `default_meta_description`, `updated_at`. Read publicly via `cacheTag("site-settings")` with env/static fallback; mutated only via `/api/admin/settings`.
+5. **`prospects`** *(new in Milestone 6)* - `id` (UUID PK), `business_name`, `category`, `location_query`, `address`, `maps_url`, `website_url`, `normalized_domain`, `phone`, `email`, `has_website` (BOOLEAN), `website_signals` (JSONB), `opportunity_summary`, `recommended_service`, `fit_score` (INTEGER 0-100), `status` (CHECK in `discovered`, `draft_ready`, `contacted`, `replied`, `converted`, `skipped`), `whatsapp_draft`, `email_subject_draft`, `email_body_draft`, `admin_notes`, `last_contacted_at`, `last_contact_channel`, `converted_enquiry_id` (nullable UUID FK -> `enquiries.id` ON DELETE SET NULL), `created_at`, `updated_at`. Indexed on `status`, `category`, `created_at`, and deduplication keys (`maps_url`, `normalized_domain`).
+6. **`audit_events`** - `id` (UUID PK), `admin_user_id` (UUID FK -> `admin_users.id` ON DELETE RESTRICT), `entity_type` (`enquiry` | `project` | `site_settings` | `prospect`), `entity_id`, `action`, `metadata` (non-sensitive JSONB only), `created_at` (indexed).
 
-*(Note: `services` and `site_settings` tables remain intact from the Feature 2 migration without destructive drops, but public pages read services and studio metadata statically from `lib/config/` so marketing routes do not depend on Postgres availability.)*
+*(Note: Legacy `services` table remains intact without destructive drops; public services continue reading statically from `lib/config/services.ts`.)*
 
-### Initial data policy (no mockup data)
+### Google Maps Grounding compliance rule
 
-- `projects` and `enquiries` start clean with zero mockup, dummy, or fake records. `/work` and admin screens render honest empty states until real records are created or submitted.
+- Live Google Maps Grounding discovery results in `/admin/prospects` always display their unmodified place attributions and clickable Google Maps Links to the signed-in owner. Raw Maps payloads are not bulk-exported or scraped; only leads the owner explicitly selects to qualify/save are stored in `prospects` alongside public website diagnostics and owner-editable outreach drafts.
 
 ## 5. Tech - What stack are we using?
 
 - **Framework:** Next.js `16.5.3` (App Router, Turbopack, `cacheComponents: true`, `partialPrefetching: true`, Server Components by default) with React `19.3.1` and TypeScript `5.9.3` (strict mode).
-- **Package manager:** `pnpm` (`pnpm@12.8.1`).
-- **UI, Styling & Motion:** Material UI (`@mui/material@9.6.0`, `@mui/material-nextjs@9.6.0`, `@emotion/*`), `lucide-react@1.96.0`, `motion` (`motion/react` for smooth `prefers-reduced-motion`-safe animations), and Custom CSS / CSS Modules / centralised tokens (`theme/tokens.css`, `theme/theme.ts`). **Do not use Tailwind CSS.**
-- **Database & ORM:** CloudHike Postgres 16 + `pg@8.23.1` (singleton `Pool` `max: 5` on `globalThis`, redacted `pool.on("error")`) + `drizzle-orm@0.45.4` + `drizzle-kit@0.31.11` with versioned migrations in `drizzle/migrations/`.
-- **Authentication:** CloudHike Auth HTTP API (`x-api-key` header) proxied through Next.js server routes, storing session tokens exclusively in `httpOnly`, `sameSite: "lax"`, `secure` (in production) cookies.
-- **Validation:** Zod (`zod@4.6.7`) for all server-side validation.
-- **Forbidden providers/tools:** No Tailwind CSS, no Supabase, no Firebase, no Prisma, no Redis in v1, no custom password hashing or auth cryptography.
-- **Folder layout:** Root `app/`, `components/` (`layout/`, `navigation/`, `sections/`, `forms/`, `ui/`, `motion/`, `admin/`), `lib/` (`config/`, `db/`, `auth/`, `validation/`, `security/`, `email/`, `seo/`), `theme/`, `drizzle/migrations/`, `public/images/`, and `blueprint/reference/`.
+- **Package manager:** `pnpm` (upgraded to `pnpm@12.10.0+` in Feature 8, with `esbuild: true` in `pnpm-workspace.yaml` for Netlify compatibility).
+- **UI, Styling & Motion:** Material UI (`@mui/material@9.6.0`, `@mui/material-nextjs@9.6.0`, `@emotion/*`), `lucide-react`, `motion` (`motion/react` respecting `prefers-reduced-motion`), and Custom CSS / CSS Modules / centralised tokens (`theme/tokens.css`, `theme/theme.ts`). **No Tailwind CSS.**
+- **Database & ORM:** **Supabase Postgres 16** + `pg` (`max: 5` singleton pool) + `drizzle-orm` + `drizzle-kit` migrations in `drizzle/migrations/`.
+- **Authentication & Media Storage:** **Supabase Auth** (`@supabase/supabase-js`, `@supabase/ssr` with server-managed HTTP-only cookies + `admin_users` allowlist) and **Supabase Storage** (`project-media` bucket, server-side validated admin uploads). CloudHike services are retired in Feature 8.
+- **AI & Grounding:** Official Google Gen AI SDK (`@google/genai`) on the server (`GEMINI_API_KEY` server-only) using `gemini-2.5-flash` (structured output for the public AI Solution Finder; Google Maps Grounding + Google Search Grounding for `/admin/prospects`).
+- **Email Delivery:** Optional **Resend** (`RESEND_API_KEY`, `RESEND_FROM_EMAIL` via `fetch` or `resend` SDK on the server) with graceful fallback when unconfigured.
+- **Validation:** Zod (`zod@4.6.7`) on every untrusted input and structured AI response boundary.
 
 ## 6. Monetize - How will this make money?
 
-Service-business lead generation converting qualified visitors into scoped, paid website, custom software, and AI automation projects. No online checkout, fixed-price catalog, public money/budget fields on `/contact`, or subscriptions in v1.
+Two-engine service-business revenue model:
+1. **Inbound conversion:** Turning visitors (via clear service pages, live AI Solution Finder blueprints, and `/contact`) into scoped paid AI, automation, website, and custom app engagements.
+2. **Outbound AI-assisted prospecting:** Finding local and regional businesses with clear digital gaps in `/admin/prospects` and initiating high-relevance founder-led WhatsApp and email conversations.
+
+No online payments, subscriptions, or money/budget fields on `/contact`.
 
 ## 7. UI/UX - How should this look and feel?
 
-- **Light-first and premium** across both public site and admin dashboard (white/off-white backgrounds, deep charcoal/navy ink, restrained `#6554D9` purple accent, `Inter` typography, smooth professional `motion` animations respecting `prefers-reduced-motion`).
-- **High-quality fast-loading imagery:** Cohesive, lightweight optimized images in `public/images/` across public pages, Tolulopebuilds brand `T` logo for favicon/app icons, and zero Next.js boilerplate assets.
-- **Compulsory component reuse:** Every public and admin page composes from shared components in `components/`.
-- **Approved tokens:** Centralised in `theme/tokens.css` & `theme/theme.ts` (`#17152B`, `#39364F`, `#6B687C`, `#FFFFFF`, `#F7F6FB`, `#E8E5F0`, `#6554D9`, `#5140C4`, `#BD7BFF`, `#F0EDFF`, `#067647` / `#16A36A`, `#B54708` / `#F59E0B`, `#B42318` / `#EF4444`).
-- **Accessibility & states:** Target WCAG 2.2 AA; honest loading, empty, error, success, and disabled states everywhere.
-- **Anti-patterns forbidden:** No generic AI gradients, neon glows, fake client logos/counts/testimonials, robot stock art, placeholder texts, or mockup data.
+- **Light-first, editorial, and lively:** White/off-white surfaces (`#FFFFFF`, `#F7F6FB`), deep charcoal/navy ink (`#17152B`), restrained `#6554D9` purple accent, `Inter` typography.
+- **Scroll choreography rule:** Rich scroll-linked animations (`ScrollProgressBar`, hero choreography, directional `EditorialReveal`, `StaggerGroup`, subtle `ParallaxLayer`, `ScrollScaleSection`) across `/`, `/services`, `/services/[slug]`, `/solutions`, `/work`, `/work/[slug]`, `/about`, and `/contact`. **Zero page scroll animations on `/privacy` and `/terms`.** All motion respects `prefers-reduced-motion`.
+- **Navigation bar:** `Home`, `AI Solutions`, `Services`, `Solutions`, `Our Work`, `About`, `Contact` + `Start a Project` button.
+- **Domain-obvious imagery:** Every audience and service visual immediately looks like its real domain (for example, school/classroom/education visuals for Schools & Education, community outreach for NGOs, distinct visuals per service).
+- **Accessibility:** WCAG 2.2 AA target including full keyboard `Tab`/`Shift+Tab` focus trapping in mobile navigation drawers and modals, visible `:focus-visible` rings, associated labels/errors, and text alongside colour for all status badges.
 
 ## 8. Deployment - Where and how will this ship?
 
-- **Environments:** Local (`.env.local`, gitignored), Preview, and Production with isolated databases and variables.
-- **Host:** Netlify or another approved Next.js-compatible host. Owner decision needed before Feature 7.
-- **Build & start commands:** `pnpm build` / `pnpm start`.
-- **Environment variables:** `DATABASE_URL`, `DIRECT_URL`, `AUTH_URL`, `AUTH_PUBLISHABLE_KEY`, `AUTH_SECRET_KEY`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_CONTACT_EMAIL`, `WHATSAPP_NUMBER` (optional future: email provider keys, CloudHike Storage `S3_*`).
-- **CloudHike availability note:** Free Postgres runs on a shared server (30 direct / 200 pooled connections, 30s timeout, 500 MB / 128 MB RAM) and may sleep when idle; because public marketing pages are static-first, only live enquiry submissions, published project pages, and admin routes depend on Postgres availability. Confirm Free vs Pro/always-on before launch. Never add fake keep-alive pings.
+- **Host:** **Netlify** (isolated Production and Deploy Preview environments).
+- **Environment variables:**
+  - Supabase: `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_SUPABASE_URL` (or server-proxied `SUPABASE_URL`), `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server-only, never `NEXT_PUBLIC_`).
+  - Gemini AI: `GEMINI_API_KEY` (server-only, never `NEXT_PUBLIC_`).
+  - Email (optional): `RESEND_API_KEY` (server-only), `RESEND_FROM_EMAIL`.
+  - Site & fallback contact defaults: `NEXT_PUBLIC_SITE_URL`, `ADMIN_CONTACT_EMAIL`, `WHATSAPP_NUMBER`, `SOCIAL_LINKEDIN_URL`, `SOCIAL_X_URL`, `SOCIAL_GITHUB_URL`, `SOCIAL_INSTAGRAM_URL`.
+- **Supabase Free-tier note:** Supabase Free projects pause only after 7 days of zero database activity (far more forgiving than CloudHike's 6-hour stop). Static services and cached `site_settings` fallbacks keep public pages resilient, while dynamic endpoints return friendly `503` messages if the database is unreachable.
 
-## 9. Usage model and constraints
+## 9. Usage model, security, and trust boundaries
 
-- **Operation:** Static-first public marketing website + Postgres-backed enquiry capture, published projects, and private single-owner admin dashboard.
-- **Trust boundaries:** Public untrusted input enters `POST /api/contact` and `POST /api/auth/login` (strict Zod validation, body size limit, honeypot, rate limiting, redacted errors). Admin reads/writes require server-side CloudHike Auth session validation + active `admin_users` allowlist check + CSRF/origin checks on every handler. Secrets stay strictly server-only.
-- **Owner inputs needed before launch (Features 5 to 7):**
-  1. Real studio contact email, optional WhatsApp number, social links, custom domain (`NEXT_PUBLIC_SITE_URL`), hosting platform, and CloudHike production plan.
-  2. Optional email notification provider and verified sending domain.
-  3. Legal review and sign-off on complete production `/privacy` and `/terms` wording before launch.
+- **Public untrusted endpoints:** `POST /api/contact` and `POST /api/ai/solution-finder` enforce strict body size limits (`lib/security/body.ts`), Zod schemas, honeypots, sliding-window IP rate limits, prompt-injection containment on AI inputs (strict structured output schema, no tool/DB write access from public AI calls), and redacted error responses.
+- **Admin endpoints & pages:** `/admin/*` and `/api/admin/*` independently verify a valid server-side Supabase Auth session cookie plus an active `admin_users` (`is_active = true`) row, enforce `assertSameOrigin` CSRF checks on all mutations, enforce SSRF hostname/IP checks before inspecting any prospect website URL, restrict uploaded media MIME types and file sizes, and record non-sensitive `audit_events`.
+- **Secrets:** `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and `RESEND_API_KEY` never enter Git, client bundles, browser storage, or logs.

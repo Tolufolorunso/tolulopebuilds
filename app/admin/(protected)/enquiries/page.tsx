@@ -1,6 +1,6 @@
 import { EnquiriesWorkspace } from "@/components/admin/EnquiriesWorkspace";
 import { StateView } from "@/components/ui";
-import { AuthServiceUnavailableError } from "@/lib/auth/cloudhike";
+import { AuthServiceUnavailableError } from "@/lib/auth/supabase";
 import { requireAdminPageSession } from "@/lib/auth/session";
 
 export default async function AdminEnquiriesPage() {

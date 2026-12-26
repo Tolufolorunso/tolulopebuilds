@@ -8,6 +8,13 @@
       "when": 1798205151789,
       "tag": "0000_pale_morlun",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798310000000,
+      "tag": "0001_enable_rls",
+      "breakpoints": true
     }
   ]
 }

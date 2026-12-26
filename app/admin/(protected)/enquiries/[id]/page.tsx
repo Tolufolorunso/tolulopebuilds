@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { EnquiryDetailClient } from "@/components/admin/EnquiryDetailClient";
 import { StateView } from "@/components/ui";
-import { AuthServiceUnavailableError } from "@/lib/auth/cloudhike";
+import { AuthServiceUnavailableError } from "@/lib/auth/supabase";
 import { requireAdminPageSession } from "@/lib/auth/session";
 import { getAdminEnquiryDetail } from "@/lib/db/queries/admin-enquiries";
 import { enquiryIdSchema } from "@/lib/validation/admin-enquiries";

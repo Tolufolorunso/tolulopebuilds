@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { X } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Upload, X } from "lucide-react";
 import {
   FormField,
   SelectField,
@@ -14,6 +14,7 @@ import {
   PROJECT_CATEGORIES,
   PROJECT_TYPE_LABELS,
 } from "@/lib/config/projects";
+import { sanitizeImageSrc } from "@/lib/config/site";
 import { PROJECT_TYPES, type ProjectType } from "@/lib/db/schema";
 import styles from "./ProjectFormModal.module.css";
 
@@ -139,6 +140,101 @@ export function ProjectFormModal({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [auditEvents, setAuditEvents] = useState<ProjectAuditEvent[]>([]);
   const [loadingAudit, setLoadingAudit] = useState(isEditing);
+  const [auditError, setAuditError] = useState<string | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [coverUploadError, setCoverUploadError] = useState<string | null>(null);
+  const [coverUploadSuccess, setCoverUploadSuccess] = useState<string | null>(null);
+  const [galleryUploadError, setGalleryUploadError] = useState<string | null>(null);
+  const [galleryUploadSuccess, setGalleryUploadSuccess] = useState<string | null>(null);
+  const coverInputRef = useRef<HTMLInputElement | null>(null);
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+
+  const safeCoverPreview = sanitizeImageSrc(coverImageUrl);
+  const isBusy = submitting || uploadingCover || uploadingGallery;
+
+  async function uploadProjectImage(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch("/api/admin/projects/upload", {
+      method: "POST",
+      body: formData,
+    });
+    const payload = (await response.json().catch(() => null)) as {
+      success?: boolean;
+      url?: string;
+      error?: string;
+    } | null;
+
+    if (!response.ok || !payload?.success || !payload.url) {
+      throw new Error(payload?.error ?? "Image upload failed. Please try again.");
+    }
+    return payload.url;
+  }
+
+  async function handleCoverUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || uploadingCover) return;
+
+    setUploadingCover(true);
+    setCoverUploadError(null);
+    setCoverUploadSuccess(null);
+
+    try {
+      const url = await uploadProjectImage(file);
+      setCoverImageUrl(url);
+      setCoverUploadSuccess("Cover image uploaded.");
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next.coverImageUrl;
+        return next;
+      });
+    } catch (error) {
+      setCoverUploadError(
+        error instanceof Error ? error.message : "Image upload failed."
+      );
+    } finally {
+      setUploadingCover(false);
+    }
+  }
+
+  async function handleGalleryUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || uploadingGallery) return;
+
+    const existingItems = parseLineList(galleryText);
+    if (existingItems.length >= 12) {
+      setGalleryUploadError("Maximum of 12 gallery images reached.");
+      return;
+    }
+
+    setUploadingGallery(true);
+    setGalleryUploadError(null);
+    setGalleryUploadSuccess(null);
+
+    try {
+      const url = await uploadProjectImage(file);
+      setGalleryText((prev) => {
+        const trimmed = prev.trim();
+        return trimmed ? `${trimmed}\n${url}` : url;
+      });
+      setGalleryUploadSuccess("Gallery image added.");
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next.gallery;
+        return next;
+      });
+    } catch (error) {
+      setGalleryUploadError(
+        error instanceof Error ? error.message : "Image upload failed."
+      );
+    } finally {
+      setUploadingGallery(false);
+    }
+  }
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -171,7 +267,13 @@ export function ProjectFormModal({
         if (controller.signal.aborted) return;
         if (res.ok && data?.success && Array.isArray(data.auditEvents)) {
           setAuditEvents(data.auditEvents);
+          setAuditError(null);
+        } else {
+          setAuditError("We couldn't load recent audit activity right now.");
         }
+      } catch {
+        if (controller.signal.aborted) return;
+        setAuditError("We couldn't load recent audit activity right now.");
       } finally {
         if (!controller.signal.aborted) {
           setLoadingAudit(false);
@@ -372,16 +474,77 @@ export function ProjectFormModal({
                 />
               </div>
 
-              <FormField
-                id="project-cover-url"
-                label="Cover image URL"
-                value={coverImageUrl}
-                onChange={(e) => setCoverImageUrl(e.target.value)}
-                error={fieldErrors.coverImageUrl}
-                helperText="Use an https:// URL or a root-relative path such as /images/project.webp."
-                disabled={submitting}
-                placeholder="https://... or /images/..."
-              />
+              <div className={styles.fullSpan}>
+                <FormField
+                  id="project-cover-url"
+                  label="Cover image"
+                  value={coverImageUrl}
+                  onChange={(e) => {
+                    setCoverImageUrl(e.target.value);
+                    setCoverUploadSuccess(null);
+                  }}
+                  error={fieldErrors.coverImageUrl}
+                  helperText="Upload an image to Supabase Storage or paste an https:// URL or /images/... path."
+                  disabled={isBusy}
+                  placeholder="https://... or /images/..."
+                />
+                <div className={styles.uploadRow}>
+                  <input
+                    ref={coverInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className={styles.hiddenFileInput}
+                    aria-label="Upload cover image file"
+                    onChange={handleCoverUpload}
+                    disabled={isBusy}
+                  />
+                  <button
+                    type="button"
+                    className={styles.uploadTrigger}
+                    disabled={isBusy}
+                    onClick={() => coverInputRef.current?.click()}
+                  >
+                    <Upload size={16} strokeWidth={2} aria-hidden="true" />
+                    <span>
+                      {uploadingCover ? "Uploading cover..." : "Upload cover image"}
+                    </span>
+                  </button>
+                  {coverImageUrl ? (
+                    <button
+                      type="button"
+                      className={styles.uploadTrigger}
+                      disabled={isBusy}
+                      onClick={() => {
+                        setCoverImageUrl("");
+                        setCoverUploadSuccess(null);
+                        setCoverUploadError(null);
+                      }}
+                    >
+                      Remove cover
+                    </button>
+                  ) : null}
+                  <p className={styles.uploadHint}>JPEG, PNG, WebP, or AVIF (max 5 MB).</p>
+                </div>
+                {coverUploadError ? (
+                  <p className={styles.uploadError} role="alert">
+                    {coverUploadError}
+                  </p>
+                ) : coverUploadSuccess ? (
+                  <p className={styles.uploadSuccess} role="status">
+                    {coverUploadSuccess}
+                  </p>
+                ) : null}
+                {safeCoverPreview ? (
+                  <div className={styles.coverPreviewWrap}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={safeCoverPreview}
+                      alt="Cover preview"
+                      className={styles.coverPreviewImage}
+                    />
+                  </div>
+                ) : null}
+              </div>
 
               <FormField
                 id="project-display-order"
@@ -391,7 +554,7 @@ export function ProjectFormModal({
                 onChange={(e) => setDisplayOrder(e.target.value)}
                 error={fieldErrors.displayOrder}
                 helperText="Lower numbers appear first (0 to 9999)."
-                disabled={submitting}
+                disabled={isBusy}
               />
 
               <div className={styles.fullSpan}>
@@ -400,11 +563,46 @@ export function ProjectFormModal({
                   label="Gallery image URLs"
                   rows={3}
                   value={galleryText}
-                  onChange={(e) => setGalleryText(e.target.value)}
+                  onChange={(e) => {
+                    setGalleryText(e.target.value);
+                    setGalleryUploadSuccess(null);
+                  }}
                   error={fieldErrors.gallery}
-                  helperText="Optional. One https:// URL or /images/... path per line (up to 12)."
-                  disabled={submitting}
+                  helperText="Optional. Upload images below or enter one https:// URL or /images/... path per line (up to 12)."
+                  disabled={isBusy}
                 />
+                <div className={styles.uploadRow}>
+                  <input
+                    ref={galleryInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className={styles.hiddenFileInput}
+                    aria-label="Upload gallery image file"
+                    onChange={handleGalleryUpload}
+                    disabled={isBusy}
+                  />
+                  <button
+                    type="button"
+                    className={styles.uploadTrigger}
+                    disabled={isBusy}
+                    onClick={() => galleryInputRef.current?.click()}
+                  >
+                    <Upload size={16} strokeWidth={2} aria-hidden="true" />
+                    <span>
+                      {uploadingGallery ? "Uploading image..." : "Upload gallery image"}
+                    </span>
+                  </button>
+                  <p className={styles.uploadHint}>JPEG, PNG, WebP, or AVIF (max 5 MB each).</p>
+                </div>
+                {galleryUploadError ? (
+                  <p className={styles.uploadError} role="alert">
+                    {galleryUploadError}
+                  </p>
+                ) : galleryUploadSuccess ? (
+                  <p className={styles.uploadSuccess} role="status">
+                    {galleryUploadSuccess}
+                  </p>
+                ) : null}
               </div>
 
               <div className={styles.fullSpan}>
@@ -445,6 +643,10 @@ export function ProjectFormModal({
                 <h3 className={styles.auditHeading}>Recent audit activity</h3>
                 {loadingAudit ? (
                   <p className={styles.auditMeta}>Loading audit history...</p>
+                ) : auditError ? (
+                  <p className={styles.auditMeta} role="status">
+                    {auditError}
+                  </p>
                 ) : auditEvents.length === 0 ? (
                   <p className={styles.auditMeta}>No audit events recorded yet.</p>
                 ) : (
@@ -470,11 +672,11 @@ export function ProjectFormModal({
               type="button"
               variant="secondary"
               onClick={onClose}
-              disabled={submitting}
+              disabled={isBusy}
             >
               Cancel
             </AppButton>
-            <AppButton type="submit" variant="primary" disabled={submitting}>
+            <AppButton type="submit" variant="primary" disabled={isBusy}>
               {submitting
                 ? "Saving..."
                 : isEditing

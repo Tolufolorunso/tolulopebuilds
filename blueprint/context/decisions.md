@@ -17,3 +17,5 @@ Recorded owner decisions that apply across features.
 - [7] Legal pages sign-off: Approved current `/privacy` and `/terms` copy for v1 launch.
 - [7] Feature 7 priority: Complete Feature 7 on CloudHike Free with env-configured contact/social links before any Supabase migration or `/admin/settings` feature.
 - [7] Deployment deferred: Complete Feature 7 locally with no external deployment for now.
+- [8-13] Supabase project: Create a new Supabase project named `tolulopebuilds` in the `edtech` organization (`pnilzynkqufuzijdxesq`, region: `eu-west-1`) via Supabase MCP for now.
+- [8] CloudHike data cutover: Start clean on Supabase Postgres and re-bootstrap only the owner account in Supabase Auth and `admin_users` (no test data carried over).

@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { AppButton, StateView, StatusBadge, SurfaceCard } from "@/components/ui";
-import {
-  AuthServiceUnavailableError,
-} from "@/lib/auth/cloudhike";
+import { AuthServiceUnavailableError } from "@/lib/auth/supabase";
 import { requireAdminPageSession } from "@/lib/auth/session";
 import {
   ENQUIRY_STATUS_META,

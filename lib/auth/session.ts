@@ -13,9 +13,10 @@ import { adminUsers } from "@/lib/db/schema";
 import {
   AUTH_UNAVAILABLE_MESSAGE,
   AuthServiceUnavailableError,
-  cloudhikeGetSession,
-} from "./cloudhike";
-import { readAdminSessionToken } from "./cookie";
+  createSupabaseServerClient,
+  hasSupabaseAuthCookie,
+  isAuthServiceUnavailableError,
+} from "./supabase";
 
 export interface AdminSession {
   adminId: string;
@@ -26,7 +27,7 @@ export interface AdminSession {
 }
 
 export type AdminSessionCheckResult =
-  | { status: "authenticated"; admin: AdminSession; token: string }
+  | { status: "authenticated"; admin: AdminSession }
   | { status: "unauthenticated" }
   | { status: "forbidden" }
   | { status: "unavailable"; message: string };
@@ -66,14 +67,25 @@ export async function findActiveAdminByAuthUserId(
 
 export const getAdminSessionResult = cache(
   async function getAdminSessionResult(): Promise<AdminSessionCheckResult> {
-    const token = await readAdminSessionToken();
-    if (!token) {
+    if (!(await hasSupabaseAuthCookie())) {
       return { status: "unauthenticated" };
     }
 
-    let cloudhikeSession: { user: { id: string; email: string } } | null;
+    let userId: string;
     try {
-      cloudhikeSession = await cloudhikeGetSession(token);
+      const supabase = await createSupabaseServerClient();
+      // Authoritative Auth server verification; never trust getSession().user or user_metadata.
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        if (isAuthServiceUnavailableError(error)) {
+          return { status: "unavailable", message: AUTH_UNAVAILABLE_MESSAGE };
+        }
+        return { status: "unauthenticated" };
+      }
+      if (!data.user?.id) {
+        return { status: "unauthenticated" };
+      }
+      userId = data.user.id;
     } catch (error) {
       if (error instanceof AuthServiceUnavailableError) {
         return { status: "unavailable", message: error.message };
@@ -81,16 +93,12 @@ export const getAdminSessionResult = cache(
       return { status: "unavailable", message: AUTH_UNAVAILABLE_MESSAGE };
     }
 
-    if (!cloudhikeSession) {
-      return { status: "unauthenticated" };
-    }
-
     try {
-      const admin = await findActiveAdminByAuthUserId(cloudhikeSession.user.id);
+      const admin = await findActiveAdminByAuthUserId(userId);
       if (!admin) {
         return { status: "forbidden" };
       }
-      return { status: "authenticated", admin, token };
+      return { status: "authenticated", admin };
     } catch {
       return { status: "unavailable", message: DATABASE_UNAVAILABLE_MESSAGE };
     }
@@ -109,14 +117,14 @@ export async function requireAdminPageSession(): Promise<AdminSession> {
 }
 
 export async function requireAdminApiSession(): Promise<
-  | { ok: true; admin: AdminSession; token: string }
+  | { ok: true; admin: AdminSession }
   | { ok: false; response: NextResponse }
 > {
   const result = await getAdminSessionResult();
   const headers = { "Cache-Control": "no-store" };
 
   if (result.status === "authenticated") {
-    return { ok: true, admin: result.admin, token: result.token };
+    return { ok: true, admin: result.admin };
   }
 
   if (result.status === "unavailable") {

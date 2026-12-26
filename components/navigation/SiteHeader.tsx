@@ -67,13 +67,6 @@ export function SiteHeader({ navLinks, primaryCta }: SiteHeaderProps) {
     return () => window.removeEventListener("scroll", sync);
   }, []);
 
-  function handleCloseMobile() {
-    setMobileOpen(false);
-    requestAnimationFrame(() => {
-      triggerRef.current?.focus();
-    });
-  }
-
   return (
     <>
       <header
@@ -115,9 +108,10 @@ export function SiteHeader({ navLinks, primaryCta }: SiteHeaderProps) {
 
       <MobileNav
         open={mobileOpen}
-        onClose={handleCloseMobile}
+        onClose={() => setMobileOpen(false)}
         navLinks={navLinks}
         primaryCta={primaryCta}
+        triggerRef={triggerRef}
       />
     </>
   );

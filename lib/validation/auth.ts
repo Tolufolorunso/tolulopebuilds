@@ -25,11 +25,12 @@ export const requestPasswordResetSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
-  token: z
-    .string({ error: "Reset token is required." })
+  tokenHash: z
+    .string()
     .trim()
     .min(1, "Reset token is required.")
-    .max(512, "Invalid reset token."),
+    .max(512, "Invalid reset token.")
+    .optional(),
   newPassword: z
     .string({ error: "Please enter a new password." })
     .min(8, "Password must be at least 8 characters.")

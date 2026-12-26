@@ -8,22 +8,34 @@ import { AppButton, BrandLogo, SurfaceCard } from "@/components/ui";
 import styles from "./AdminLoginForm.module.css";
 
 export interface ResetPasswordFormProps {
-  token: string;
+  tokenHash: string;
+  hasSession: boolean;
+  linkError?: boolean;
 }
 
-export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
+export function ResetPasswordForm({
+  tokenHash,
+  hasSession,
+  linkError = false,
+}: ResetPasswordFormProps) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    linkError
+      ? "This password reset link is invalid or has expired. Please request a new link."
+      : null
+  );
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const canReset = Boolean(tokenHash) || hasSession;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
 
-    if (!token) {
-      setError("This reset link is missing a valid token. Please request a new link.");
+    if (!canReset) {
+      setError("This reset link is missing or expired. Please request a new link.");
       return;
     }
 
@@ -44,7 +56,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       const response = await fetch("/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, newPassword }),
+        body: JSON.stringify(
+          tokenHash ? { tokenHash, newPassword } : { newPassword }
+        ),
       });
 
       const payload = (await response.json().catch(() => null)) as {
@@ -94,6 +108,15 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             </div>
           ) : null}
 
+          {!canReset && !error && !success ? (
+            <div className={styles.bannerError} role="alert">
+              <AlertCircle size={16} className={styles.bannerIcon} aria-hidden="true" />
+              <span>
+                Open this page from the password reset link sent to your email address.
+              </span>
+            </div>
+          ) : null}
+
           {success ? (
             <div className={styles.form}>
               <div className={styles.bannerSuccess} role="status" aria-live="polite">
@@ -114,7 +137,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
                 placeholder="Minimum 8 characters"
                 autoComplete="new-password"
                 required
-                disabled={submitting || !token}
+                disabled={submitting || !canReset}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
@@ -127,7 +150,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
                 placeholder="Re-enter your new password"
                 autoComplete="new-password"
                 required
-                disabled={submitting || !token}
+                disabled={submitting || !canReset}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
@@ -138,7 +161,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
                 pill
                 fullWidth
                 loading={submitting}
-                disabled={submitting || !token}
+                disabled={submitting || !canReset}
               >
                 {submitting ? "Updating password..." : "Update password"}
               </AppButton>

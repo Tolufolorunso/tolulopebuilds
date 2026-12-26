@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import {
+  AUTH_UNAVAILABLE_MESSAGE,
   AuthServiceUnavailableError,
-  cloudhikeRequestPasswordReset,
-} from "@/lib/auth/cloudhike";
+  createSupabaseRouteClient,
+  isAuthServiceUnavailableError,
+} from "@/lib/auth/supabase";
 import {
   PayloadTooLargeError,
   readUtf8BodyWithLimit,
@@ -97,10 +99,21 @@ export async function POST(request: Request) {
       { status: 503, headers: NO_STORE_HEADERS }
     );
   }
-  const redirectTo = `${trustedOrigin}/admin/reset-password`;
+
+  const redirectTo = `${trustedOrigin}/api/auth/callback?next=/admin/reset-password`;
 
   try {
-    await cloudhikeRequestPasswordReset(parsed.data.email, redirectTo);
+    const { supabase } = await createSupabaseRouteClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      parsed.data.email,
+      { redirectTo }
+    );
+    if (error && isAuthServiceUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: AUTH_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
   } catch (error) {
     if (error instanceof AuthServiceUnavailableError) {
       return NextResponse.json(

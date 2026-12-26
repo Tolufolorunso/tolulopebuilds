@@ -344,7 +344,7 @@ export function ProjectsWorkspace() {
         <StateView
           variant="loading"
           title="Loading projects"
-          description="Fetching portfolio entries from CloudHike Postgres."
+          description="Fetching portfolio entries from the studio database."
         />
       ) : error ? (
         <StateView

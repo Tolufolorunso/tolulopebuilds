@@ -236,7 +236,7 @@ export function EnquiriesWorkspace() {
           <StateView
             variant="loading"
             title="Loading enquiries"
-            description="Fetching project enquiries from CloudHike Postgres."
+            description="Fetching project enquiries from the studio database."
           />
         </SurfaceCard>
       ) : error ? (
