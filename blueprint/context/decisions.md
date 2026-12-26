@@ -12,3 +12,8 @@ Recorded owner decisions that apply across features.
 - [4a, 7] Imagery, favicon, and boilerplate cleanup: Provide high-quality, fast-loading optimized images in `public/images/` across the public site, use the Tolulopebuilds site logo for the favicon and app icons, and remove all default Next.js images/assets from the project.
 - [4a] Motion & visual polish: Add smooth, professional animations across all public pages and enrich visual layout/capability showcases so the site feels polished and complete without inventing clients or metrics.
 - [5, 6] Admin UI visual references: Build admin screens (`/admin/login`, `/admin/reset-password`, `/admin`, `/admin/enquiries`, `/admin/enquiries/[id]`, `/admin/projects`) from our locked `blueprint/reference/design-system.png` tokens and shared reusable components.
+- [7] Hosting platform: Netlify.
+- [7] CloudHike production tier: CloudHike Free (may migrate to Supabase later).
+- [7] Legal pages sign-off: Approved current `/privacy` and `/terms` copy for v1 launch.
+- [7] Feature 7 priority: Complete Feature 7 on CloudHike Free with env-configured contact/social links before any Supabase migration or `/admin/settings` feature.
+- [7] Deployment deferred: Complete Feature 7 locally with no external deployment for now.

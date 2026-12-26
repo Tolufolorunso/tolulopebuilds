@@ -172,12 +172,19 @@ export async function cloudhikeGetSession(
 export async function cloudhikeSignOut(token: string): Promise<void> {
   if (!token) return;
   try {
-    await callCloudHikeAuth("/sign-out", {
+    const response = await callCloudHikeAuth("/sign-out", {
       method: "POST",
       headers: {
         authorization: `Bearer ${token}`,
       },
+      // CloudHike Auth requires application/json even for empty POST bodies (415 otherwise).
+      body: JSON.stringify({}),
     });
+    if (!response.ok && response.status !== 401) {
+      console.error(
+        `[auth] CloudHike sign-out returned non-OK status (${response.status})`
+      );
+    }
   } catch {
     // Best-effort remote revocation; local cookie is always cleared.
   }

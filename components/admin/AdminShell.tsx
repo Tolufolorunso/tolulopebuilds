@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ExternalLink,
@@ -36,18 +36,35 @@ export function AdminShell({ admin, children }: AdminShellProps) {
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wasDrawerOpenRef = useRef(false);
 
   useEffect(() => {
-    if (!drawerOpen) return;
+    if (!drawerOpen) {
+      if (wasDrawerOpenRef.current) {
+        wasDrawerOpenRef.current = false;
+        menuButtonRef.current?.focus();
+      }
+      return;
+    }
+
+    wasDrawerOpenRef.current = true;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDrawerOpen(false);
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
+    const frame = requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKeyDown);
+      cancelAnimationFrame(frame);
     };
   }, [drawerOpen]);
 
@@ -129,6 +146,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
       <header className={styles.mobileBar}>
         <BrandLogo href="/admin" compact />
         <button
+          ref={menuButtonRef}
           type="button"
           className={styles.menuBtn}
           onClick={() => setDrawerOpen(true)}
@@ -170,6 +188,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
               <div className={styles.drawerTop}>
                 <BrandLogo href="/admin" compact />
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   className={styles.menuBtn}
                   onClick={() => setDrawerOpen(false)}

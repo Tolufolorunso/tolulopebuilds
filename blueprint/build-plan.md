@@ -29,7 +29,7 @@
 
 ## Milestone 4 - Production QA, Hardening & Launch
 
-- [ ] 7. **Production QA, Security Hardening & Launch** - Run complete end-to-end verification before launch:
+- [x] 7. **Production QA, Security Hardening & Launch** - Run complete end-to-end verification before launch:
   - Functional & data QA across all public routes (`/`, `/services`, `/services/[slug]`, `/solutions`, `/work`, `/work/[slug]`, `/about`, `/contact`, `/privacy`, `/terms`) and all admin routes (`/admin/login`, `/admin`, `/admin/enquiries`, `/admin/enquiries/[id]`, `/admin/projects`), including DB outage handling, published vs draft project gating, pagination/filtering, and audit trail recording.
   - Security QA: secret/env scan across Git and `.next/static/`, unauthenticated and non-allowlisted-user rejection tests on every admin route/API, inactive-admin denial, CSRF/origin rejection tests, confirmation that public APIs never return `admin_notes` or enquiry lists, and production security headers (`X-Content-Type-Options`, `Referrer-Policy`, frame protection, strict transport where supported).
   - Accessibility & Responsive QA: WCAG 2.2 AA review (semantic headings, focus rings, form label/error association, contrast, status text beyond colour alone, `prefers-reduced-motion`) and live browser visual inspection across `360px`, `390px`, `768px`, `1024px`, and `1440px`.
